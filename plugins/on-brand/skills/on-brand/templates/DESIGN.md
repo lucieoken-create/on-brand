@@ -82,6 +82,8 @@ Headlines in {{sentence case / title case}}. {{Any other type rules: no all caps
 
 {{Corner style, borders, dividers, any signature shapes or patterns.}}
 
+Motion: {{"still" if they don't make video. Otherwise how things move, as named choices the video studio can offer: how words come in (rise, fade, word by word, typed, already there), how scenes change (fade, push, wipe, rise, cut), and anything never done, e.g. "Words rise or fade in; scenes fade or cut. Never spin, bounce or zoom on words."}}
+
 ## Components
 
 {{Only what they use: buttons, tags, photo frames, quote blocks. One line each.}}

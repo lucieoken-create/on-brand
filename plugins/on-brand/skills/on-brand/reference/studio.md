@@ -78,6 +78,6 @@ For people who don't use on-brand, the same idea works in any AI tool. After the
 
 The design system is what makes the menus worth having: a dropdown of approved assets and named pairings only helps if those choices were made first.
 
-## Not yet: motion and video
+## Motion and video
 
-A studio's parts map to scenes, and the same rules hold for a video studio (each scene a part, a timeline in place of the rail, export as video). That export behaves differently from browser to browser and needs its own testing, so it's planned for a later release. Until then, a studio can hand over each scene as a still, and the motion is built separately.
+A video is a studio whose parts are scenes on a timeline, drawn on a canvas and exported as video. It has its own starter and steps: `reference/video.md` and `templates/video-studio.html`, with `scripts/render_video.py` for an MP4 with sound when a browser can't make one.
