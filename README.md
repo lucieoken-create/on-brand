@@ -1,6 +1,8 @@
 # on-brand
 
-A Claude skill that turns your brand into a design system Claude follows, then makes on-brand social posts, emails, decks, PDFs and web pages from it.
+A skill that turns your brand into a design system your AI tools follow, then makes on-brand social posts, emails, decks, PDFs and web pages from it.
+
+I built and tested it mostly with Claude, but it's meant to be portable. The skill and the system it writes for you are plain files, so they also work in Codex and other tools that read skills or `AGENTS.md`, and you can hand DESIGN.md to ChatGPT, Lovable or a designer. Where a step depends on Claude (claude.ai artifacts, the in-chat save card), the skill says so and gives the fallback.
 
 > **Status: in testing.** This is a working draft (0.1.0). I'm running it on my own brand now, and the first tagged release comes after that. Expect changes, and tell me what breaks.
 

@@ -1,6 +1,6 @@
 ---
 name: on-brand
-description: Turns a brand into a design system Claude follows (DESIGN.md and PRODUCT.md) from a site, brand guide or screenshots, then makes on-brand social posts, emails, decks, PDFs and web pages.
+description: Turns a brand into a design system your AI tools follow (DESIGN.md and PRODUCT.md) from a site, brand guide or screenshots, then makes on-brand social posts, emails, decks, PDFs and web pages.
 ---
 
 # on-brand
