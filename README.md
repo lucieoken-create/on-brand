@@ -6,6 +6,10 @@ A Claude skill that turns your brand into a design system Claude follows, then m
 
 I'm Lucie Oken. I run [hijinx](https://hijinx.studio), and everything I make with AI starts from one design system: my site, my decks, my social posts, even my business card. AI makes things fast, but without a system everything looks like everyone else's. This skill is the process I used, packaged so you can do it for your own brand.
 
+![The same LinkedIn post made twice from the same request and facts. Left, Claude with no system: cream ground, coral circle, rounded cards, a bullet dot. Right, with the hijinx design system: grape and lavender, square corners, an amber highlight on the line that matters, ASCII art.](images/hijinx-before-after.jpg)
+
+*The same request with the same facts, made twice in fresh sessions. Left: no system. It's clean, and it could be anyone's. Right: with my hijinx system. (I built hijinx's system by hand before on-brand existed. on-brand is how you get yours.)*
+
 ## What it does
 
 1. **Pull.** It looks at what your brand already has: your website, a brand guide PDF, screenshots, or a design file from another tool. It tells you what it found and how sure it is about each value.
