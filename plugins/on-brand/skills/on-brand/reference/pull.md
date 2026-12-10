@@ -86,9 +86,28 @@ Read it with judgment:
 
 You can also run it on a saved HTML file: `python3 scripts/extract_site.py path/to/page.html`.
 
-### c. A browser tool (Claude in Chrome or similar)
+### Measure the rendered page (with b or c, whenever a browser is available)
 
-Open the homepage. Take a screenshot at desktop width and at phone width (about 390px). Read computed styles with JavaScript for `body`, `h1`, `h2`, `a`, `button` and the main navigation: `color`, `background-color`, `font-family`, `font-size`, `font-weight`, `letter-spacing`, `border-radius`, `box-shadow`. Tag values **read from page**.
+`extract_site.py` reads the style files, so it knows the fonts, colors and sizes a site uses. It can't see how the page is put together once it's drawn: how wide the content runs, how many columns a section has and how they split, how big a headline is next to the screen, how much room sits between sections. Those are the things a rebuild gets wrong most (see "What to expect" in `reference/test.md`), so measure them too:
+
+```bash
+python3 scripts/measure_page.py https://example.com --shots pull-shots/
+python3 scripts/measure_page.py https://example.com/about
+```
+
+It opens the page in a headless browser at 1440px and 390px and prints, for each width: the content edges, each section in order (height, background, padding, gap to the next, column split as shares of the content width, a hairline on top), the headlines and body copy (size in pixels and as a share of the screen, line height, how many lines, how wide the block runs), buttons, images (width share, shape, which side they sit on) and the spacing values that recur. `--shots` also saves a full-page screenshot per width. It needs Playwright; if that isn't installed it says so, and you paste `scripts/measure_page.js` into a browser tool instead, or carry on with the static read and say layout wasn't measured. Values are **read from page**.
+
+Read it with judgment:
+
+- **Turn numbers into relations.** "The hero headline is about 7% of the screen width and breaks onto two lines" survives every screen size; "100px" alone doesn't. Write the share, and keep the pixel value in brackets for the desktop width.
+- **Columns:** a 60/40 split beside a 33/67 split on the same page are two different parts, not one sloppy grid. Name each and note where it's used.
+- **Section padding that repeats** (the top values in `spacing_rhythm`) is the brand's rhythm. Anything that appears once is probably a one-off.
+- **Phone versus desktop:** note what stacks, what keeps its share of the screen, and what changes size. Those become the phone rules in `formats/web.md`.
+- Measure two different kinds of page (a home page and an inner page) before calling something a rule; one page is a guess, the same as one piece.
+
+### c. A browser tool (Claude in Chrome or similar), without a shell
+
+Open the homepage and one inner page. At desktop width (about 1440px) and phone width (about 390px), take a screenshot and run the whole of `scripts/measure_page.js` in the tool's JavaScript runner. It returns the same measurements as `measure_page.py` (see "Measure the rendered page" below). Then read computed styles for `body`, `h1`, `h2`, `a`, `button` and the main navigation (`color`, `background-color`, `font-family`, `font-size`, `font-weight`, `letter-spacing`, `border-radius`, `box-shadow`) for the values the measurement doesn't cover. Tag values **read from page**.
 
 ### d. Screenshots only (claude.ai without network, or no site code)
 
