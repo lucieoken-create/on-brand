@@ -22,6 +22,7 @@ Name it `<brand-slug>-design/`, for example `low-tide-goods-design/` (Low Tide G
     edit-post.html  from this skill's starter, filled in for this brand if they'll edit pieces (see below)
   scripts/
     contrast.py     copied from this skill: the contrast checker
+    check_piece.py  copied from this skill: checks an HTML piece against DESIGN.md (needs contrast.py beside it)
     make_ase.py     copied from this skill: writes the Adobe swatch file
   kit/              for people and other tools (see below)
     brand-guide.html  from templates/brand-guide.html: the one-page visual guide (and brand-guide.pdf if rendered)
@@ -77,6 +78,7 @@ If they'll use editable pieces (`Edit mode: always` or `ask`), fill in `template
 
 - **DESIGN.md** follows the Google Labs DESIGN.md format: YAML tokens at the top, then the sections in this order: Overview, Colors, Typography, Layout, Elevation & Depth, Shapes, Components, Do's and Don'ts. Leave out sections that don't apply and list them under `omitted` in the front matter with a reason. Name colors by their job (`primary`, `secondary`, `tertiary`, `neutral`, plus plain names like `surface` or `accent` if needed) and describe each one's use in the prose. The person's refusals go in Do's and Don'ts, in their own words where possible, plus the AI-default list from the template.
 - **PRODUCT.md** is strategy only: no hex codes, no font names. Who it's for, the feeling, the point of view, the reasoning rules, the voice line and the copy rules.
+- **Layout rules are relations with one number.** Write how parts relate ("the headline column is twice the label column", "the featured panel is as tall as the rows beside it", "the hero headline is about 7% of the screen width and always two lines") and give the desktop value in brackets so a tool can build it. Add a layout rule only where a tool would get it wrong without one: a split that isn't equal, a break that's on purpose, a part that's wider or narrower than the column. Don't list every margin; tokens.css has the spacing scale.
 - **Exceptions by output** from question 8 go in the matching format file, not in DESIGN.md: "photos are fine in slides", "chartreuse fills whole slides". DESIGN.md holds the rules that are true everywhere.
 - **Formats they want later:** don't write a file yet, even if one came up in the interview. List them under "Where it shows up" in PRODUCT.md marked "(later)", and mention them in SKILL.md so the system knows to work from DESIGN.md and PRODUCT.md for those. The brand skill's own rule adds a format file the first time they make one again.
 - **Print:** if they'll print, add a color table to the documents file with hex, RGB and CMYK for each color. Mark CMYK as a starting point to confirm with the printer, since it comes from a formula, not their printer, and add a line about asking for a Pantone match for anything printed in volume.

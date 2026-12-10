@@ -26,6 +26,8 @@ Never invent facts (prices, dates, times, addresses) for a piece. Ask. Suggested
 
 Render it if you can and look at it at full size and at the size it'll be seen. Check it against DESIGN.md's Do's and Don'ts and `reference/principles.md`: one thing leads, alignment (shared edges, even gaps, nothing nearly lined up), the fixed type sizes and weights, whole-pixel values. The brand's own rules win where they disagree with a principle. Fonts are the real files set as live text. A stand-in image or wordmark gets a small "placeholder" label.
 
+If the piece is HTML and you can run code, run `python3 scripts/check_piece.py <piece.html> --design DESIGN.md` first. It lists colors outside the palette, other fonts, shadows or gradients the system leaves out, text that fails contrast, and sizes or spacing that appear nowhere in DESIGN.md. Fix every "problem" line; for each "check" line, either fix it or know why it's right. It reads the code, not the look, so it doesn't replace looking.
+
 Then open the file they'll actually get (the PNG, PDF, PowerPoint or Word file), not just the preview, and check the fonts held and the artwork sits right on its background. Say in one line which file you checked.
 
 After showing it, ask what's off. If they have a piece that already gets it right, ask to see it. Revise from the version they picked: one change at a time, the rest kept as it was. Seeing it on another format isn't a request to redesign it.
