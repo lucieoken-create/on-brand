@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{Brand}} studio</title>
+<!-- Studio starter. One page, no outside files. It wraps a piece that already exists (a carousel, a slide run,
+     a set of email headers, a one-off post) so the person can edit it inside the brand's rules.
+     Steps are in reference/studio.md. In short:
+       1. Paste the piece's parts into <template id="source">, one <section class="part"> per slide, scene or frame.
+       2. Mark what can change: data-slot (words), data-asset (a pick from the library), data-toggle (on or off).
+       3. Fill BRAND (pairings that pass contrast), SHAPES and LIBRARY in the script, and the piece's CSS in #piece-style.
+     Published as a claude.ai artifact, declare the downloads capability so the download buttons work there. -->
+
+<!-- Embedded brand fonts go here, as @font-face rules with base64 data (rule 10 in reference/editing.md). -->
+<style id="font-style"></style>
+
+<!-- The piece's own look. Replace with the piece's CSS. Use var(--bg), var(--text), var(--accent) and var(--line)
+     for colors, so every pairing works, and [data-shape="..."] rules where a shape needs its own layout. -->
+<style id="piece-style">
+.part { position: relative; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-body);
+  padding: calc(var(--pad) + var(--safe-top)) var(--pad) calc(var(--pad) + var(--safe-bottom)); display: flex; flex-direction: column; }
+.part .label { font: 600 28px/1.2 var(--font-label); letter-spacing: .14em; text-transform: uppercase; margin: 0 0 32px; }
+.part h2 { font: 600 104px/1.08 var(--font-display); letter-spacing: -.02em; margin: 0; }
+.part .body { font: 400 40px/1.4 var(--font-body); margin: 40px 0 0; max-width: 24ch; }
+.part .hl { font-style: inherit; color: var(--accent); }
+.part .photo { display: block; width: 100%; height: 420px; object-fit: cover; margin: 0 0 56px; }
+.part .art { font: 400 22px/1.15 ui-monospace, monospace; margin: 48px 0 0; white-space: pre; color: var(--accent); }
+.part .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font: 400 28px/1.2 var(--font-body); }
+.part .foot img { height: 56px; width: auto; display: block; }
+.part .rule { border: 0; border-top: 2px solid var(--line); margin: 0 0 32px; }
+[data-shape="square"] .part h2 { font-size: 88px; }
+[data-shape="square"] .part .photo { height: 260px; }
+[data-shape="story"] .part h2 { font-size: 112px; }
+[data-shape="story"] .part .photo { height: 640px; }
+</style>
+
+<!-- The studio around the piece. Neutral on purpose: it carries nobody's brand. -->
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: #f4f4f2; color: #222; font: 15px/1.5 system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+.bar { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 12px 24px; background: #fff; border-bottom: 1px solid #ddd; }
+.bar h1 { font-size: 16px; margin: 0 auto 0 0; }
+.bar label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #555; }
+.bar select, .bar input[type=text] { padding: 6px 8px; border: 1px solid #bbb; border-radius: 4px; background: #fff; min-width: 16ch; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: calc(100vh - 57px); }
+.stage { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 0; align-self: start; height: 100vh; }
+.shapes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.frame { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.holder { position: relative; box-shadow: 0 2px 16px rgba(0,0,0,.14); background: #fff; }
+.holder > .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.guide { position: absolute; left: 0; right: 0; background: rgba(255,0,80,.18); pointer-events: none; }
+.rail { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; margin: 0; list-style: none; }
+.rail li { flex: none; }
+.rail button { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 6px; border: 1px solid #ccc; background: #fff; border-radius: 4px; cursor: pointer; width: 136px; }
+.rail button[aria-current=true] { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
+.rail .thumb { position: relative; overflow: hidden; width: 122px; background: #eee; }
+.rail .thumb > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+.rail .cap { font-size: 12px; line-height: 1.3; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.rail .off .thumb { opacity: .35; }
+.panel { background: #fff; border-left: 1px solid #ddd; padding: 20px 24px 32px; overflow: auto; }
+h2.sec { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #666; margin: 28px 0 10px; font-weight: 600; }
+h2.sec:first-child { margin-top: 0; }
+label.f { display: block; margin: 0 0 12px; }
+label.f > span { display: block; font-size: 13px; color: #555; margin-bottom: 3px; }
+input[type=text], textarea, select { width: 100%; padding: 8px 10px; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
+textarea { resize: vertical; min-height: 64px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; align-items: center; }
+.row > .lead { width: 100%; font-size: 13px; color: #555; }
+button { padding: 8px 12px; border: 1px solid #bbb; background: #fff; border-radius: 4px; cursor: pointer; }
+button[aria-pressed=true] { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
+button.main { background: #222; color: #fff; border-color: #222; }
+button:disabled { opacity: .45; cursor: default; }
+button.pair { display: inline-flex; align-items: center; gap: 8px; }
+button.pair i { width: 22px; height: 22px; border: 1px solid rgba(0,0,0,.25); display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 12px; font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.grid2 button { width: 100%; }
+p.note { color: #666; font-size: 13px; margin: 4px 0 0; }
+p.warn { color: #8a4b00; background: #fff3d6; padding: 6px 8px; font-size: 13px; margin: 6px 0 0; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #555; margin: 0 0 12px; }
+#status { font-size: 13px; color: #555; min-height: 1.5em; }
+:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+#print { display: none; }
+@media (max-width: 960px) { main { display: block; } .stage { position: static; height: auto; } .panel { border-left: 0; border-top: 1px solid #ddd; } .frame { flex: none; } }
+@media print {
+  body > *:not(#print) { display: none !important; }
+  #print { display: block; }
+  #print .part { break-after: page; page-break-after: always; }
+  html, body { background: none; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1 id="title">Studio</h1>
+  <label>Version <select id="ver" aria-label="Version"></select></label>
+  <label><input type="text" id="vername" placeholder="Name this version" aria-label="Name for the new version"></label>
+  <button id="saveas">Save as a version</button>
+  <div id="status" role="status">Loading</div>
+</header>
+<main>
+  <section class="stage">
+    <div class="shapes">
+      <div class="row" id="shapes" role="group" aria-label="Shape" style="margin:0"></div>
+      <label class="check" id="guides-row" hidden style="margin:0"><input type="checkbox" id="guides">Show what the app covers (preview only)</label>
+    </div>
+    <div class="frame" id="frame"><div class="holder" id="holder"></div></div>
+    <ol class="rail" id="rail" aria-label="Parts"></ol>
+  </section>
+  <aside class="panel">
+    <h2 class="sec" id="part-title">This part</h2>
+    <label class="f"><span>Name of this part (only you see it)</span><input type="text" id="partname"></label>
+    <div id="fields"></div>
+    <div id="assets"></div>
+    <div id="toggles"></div>
+    <p class="warn" id="fitwarn" hidden>The words run past the edge of this part, or two things overlap. Cut a few words, pick a smaller photo or turn something off.</p>
+    <h2 class="sec">Look</h2>
+    <div class="row" id="pairs" role="group" aria-label="Colors for the whole piece"><span class="lead">Colors for the whole piece</span></div>
+    <label class="f"><span>Colors for this part</span><select id="partpair"></select></label>
+    <h2 class="sec">Parts</h2>
+    <div class="grid2">
+      <button id="dup">Duplicate this part</button>
+      <button id="hide">Hide this part</button>
+      <button id="up">Move earlier</button>
+      <button id="down">Move later</button>
+      <button id="remove">Remove this copy</button>
+      <button id="resetpart">Reset this part</button>
+    </div>
+    <label class="f"><span>Add a part from a starting layout</span><select id="addfrom"></select></label>
+    <h2 class="sec">Finish</h2>
+    <p class="note" style="margin:0 0 8px">Download</p>
+    <div class="grid2">
+      <button class="main" id="png">This part, PNG</button>
+      <button id="pngall">Every part, PNG</button>
+      <button id="pdf">PDF (print)</button>
+      <button id="html">HTML</button>
+    </div>
+    <p class="note" style="margin:0 0 8px">Keep your edits anywhere, or hand them back to Claude</p>
+    <div class="grid2">
+      <button id="savefile">Save edits</button>
+      <button id="openfile">Open edits</button>
+    </div>
+    <input type="file" id="openinput" accept=".json,application/json" hidden>
+    <div class="row"><button id="reset">Start over</button></div>
+    <p class="note" id="hint">Wrap a phrase in *asterisks* to put it in the accent color. Press Enter for a new line. Every option here is already in your brand system.</p>
+    <p class="note" id="fontnote"></p>
+  </aside>
+</main>
+<div id="print"></div>
+
+<!-- The piece. One <section class="part"> per slide, scene or frame. data-name is what the person sees.
+     data-slot="key" marks words (data-name, data-words for a word limit, data-lines for a line limit, data-multi for Enter).
+     data-asset="key" marks a library pick (data-kinds="photo,pattern", data-default="library id" or "none", data-upload to allow their own photo).
+     data-toggle="key" marks something they can switch off (data-default="off" to start hidden). -->
+<template id="source">
+  <!-- Example parts, so the starter opens with something in it. Replace them with the real piece's parts. -->
+  <section class="part" data-part="cover" data-name="Cover">
+    <img class="photo" data-asset="photo" data-name="Photo" data-kinds="photo" data-default="photo-1" data-upload alt="">
+    <p class="label" data-slot="label" data-name="Small label">Spring workshop</p>
+    <h2 data-slot="headline" data-name="Headline" data-words="6" data-lines="3" data-multi>Make it *yours*</h2>
+    <p class="body" data-slot="body" data-name="Supporting words" data-words="14" data-multi>Three evenings, one small group, everything you need.</p>
+    <div class="foot" data-toggle="footer" data-name="Footer">
+      <span data-slot="handle" data-name="Footer, left">@handle</span>
+      <img data-asset="mark" data-name="Mark" data-kinds="logo" data-default="logo" alt="">
+    </div>
+  </section>
+  <section class="part" data-part="point" data-name="One point">
+    <hr class="rule" data-toggle="rule" data-name="Line above">
+    <h2 data-slot="headline" data-name="Headline" data-words="6" data-lines="3" data-multi>Small groups, *real* feedback</h2>
+    <p class="body" data-slot="body" data-name="Supporting words" data-words="20" data-multi>Six people a session, so everyone gets time on their own work.</p>
+    <pre class="art" data-asset="art" data-name="Art" data-kinds="ascii,none" data-default="ascii-1"></pre>
+    <div class="foot" data-toggle="footer" data-name="Footer">
+      <span data-slot="handle" data-name="Footer, left">@handle</span>
+    </div>
+  </section>
+  <section class="part" data-part="close" data-name="Closing">
+    <p class="label" data-slot="label" data-name="Small label">Dates</p>
+    <h2 data-slot="headline" data-name="Headline" data-words="6" data-lines="3" data-multi>April 8, 15 and 22</h2>
+    <p class="body" data-slot="body" data-name="Supporting words" data-words="14" data-multi>Sign up at *yourname.com*</p>
+    <div class="foot" data-toggle="footer" data-name="Footer">
+      <span data-slot="handle" data-name="Footer, left">@handle</span>
+      <img data-asset="mark" data-name="Mark" data-kinds="logo" data-default="logo" alt="">
+    </div>
+  </section>
+</template>
+
+<script>
+(function () {
+'use strict';
+/* ---------- the brand: fill from DESIGN.md, PRODUCT.md and library/LIBRARY.md ---------- */
+var BRAND = {
+  name: '{{Brand}}',
+  // Only pairings that pass contrast (scripts/contrast.py), each with an accent that passes too and a line color.
+  pairs: [
+    { id: 'light', name: 'Ink on paper', bg: '#F6F5F1', text: '#1E1E1E', accent: '#9E3B23', line: '#1E1E1E' },
+    { id: 'dark',  name: 'Paper on ink', bg: '#1E1E1E', text: '#F6F5F1', accent: '#F0A58F', line: '#F6F5F1' }
+  ],
+  fonts: { display: 'Georgia, serif', body: 'system-ui, sans-serif', label: 'system-ui, sans-serif' },
+  pad: 96,                    // the outer margin on a 1080-wide part
+  noExclamation: false,       // true if PRODUCT.md bans exclamation points on graphics
+  fontNote: 'Shown in stand-in fonts here. For your exact fonts, ask Claude to embed the font files.'
+};
+// Sizes and safe zones: check formats/social.md (or slides.md, email.md) before trusting these.
+var SHAPES = {
+  feed:   { name: 'Feed 4:5',   w: 1080, h: 1350 },
+  square: { name: 'Square 1:1', w: 1080, h: 1080 },
+  story:  { name: 'Story 9:16', w: 1080, h: 1920, safe: { top: 250, bottom: 250 } }
+};
+// The brand library, from library/LIBRARY.md (scripts/embed_library.py writes this block).
+// kind: logo, photo, pattern, ascii, icon. Images are data URIs; ascii pieces are text.
+// use: where it may go, shown under the menu. on: the pairings it may sit on (leave out for all).
+/* LIBRARY START */
+var LIBRARY = [
+  { id: 'logo', name: 'Logo', kind: 'logo', on: ['light'], use: 'Once per piece, bottom right.', src: svg('<svg xmlns="http://www.w3.org/2000/svg" width="132" height="56" viewBox="0 0 132 56"><text x="0" y="44" font-family="Georgia,serif" font-size="48" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#1E1E1E">Brand</text></svg>') },
+  { id: 'logo-light', name: 'Logo, light', kind: 'logo', on: ['dark'], use: 'Once per piece, bottom right, on dark backgrounds.', src: svg('<svg xmlns="http://www.w3.org/2000/svg" width="132" height="56" viewBox="0 0 132 56"><text x="0" y="44" font-family="Georgia,serif" font-size="48" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#F6F5F1">Brand</text></svg>') },
+  { id: 'photo-1', name: 'Stand-in photo', kind: 'photo', use: 'A stand-in. Swap for an approved photo.', src: svg('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#B9B3A6"/><circle cx="640" cy="230" r="120" fill="#D8D2C4"/><path d="M0 600 L300 330 L520 520 L680 410 L900 600Z" fill="#8C8577"/></svg>') },
+  { id: 'ascii-1', name: 'Wave', kind: 'ascii', use: 'Interior parts only, never on the cover.', text: '  .-~~-.    .-~~-.    .-~~-.\n-\'      `--\'      `--\'      `-' }
+];
+/* LIBRARY END */
+var PIECE = 'starter';       // a short id for this piece, so its saved versions don't mix with another studio's
+var STORE = 'on-brand-studio:' + BRAND.name + ':' + PIECE;
+
+/* ---------- setup ---------- */
+function svg(s) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }
+var $ = function (s) { return document.querySelector(s); };
+var SRC = {}, ORDER = [];
+Array.prototype.forEach.call($('#source').content.querySelectorAll('.part'), function (p) { SRC[p.getAttribute('data-part')] = p; ORDER.push(p.getAttribute('data-part')); });
+var own = [];               // photos the person adds: kept in this browser tab only
+function lib() { return LIBRARY.concat(own); }
+function item(id) { return lib().filter(function (x) { return x.id === id; })[0] || null; }
+function rawText(el) {
+  var c = el.cloneNode(true);
+  Array.prototype.forEach.call(c.querySelectorAll('br'), function (b) { b.replaceWith('\n'); });
+  Array.prototype.forEach.call(c.querySelectorAll('em.hl'), function (e) { e.replaceWith('*' + e.textContent + '*'); });
+  return c.textContent.replace(/[ \t]+\n/g, '\n').trim();
+}
+function startPart(from, id) {
+  var s = SRC[from], p = { id: id || from, from: from, name: s.getAttribute('data-name') || from, hidden: false, pair: '', slots: {}, assets: {}, toggles: {} };
+  Array.prototype.forEach.call(s.querySelectorAll('[data-slot]'), function (e) { p.slots[e.getAttribute('data-slot')] = rawText(e); });
+  Array.prototype.forEach.call(s.querySelectorAll('[data-asset]'), function (e) { p.assets[e.getAttribute('data-asset')] = e.getAttribute('data-default') || 'none'; });
+  Array.prototype.forEach.call(s.querySelectorAll('[data-toggle]'), function (e) { p.toggles[e.getAttribute('data-toggle')] = e.getAttribute('data-default') !== 'off'; });
+  return p;
+}
+function startSpec() { return { pair: BRAND.pairs[0].id, shape: Object.keys(SHAPES)[0], parts: ORDER.map(function (k) { return startPart(k); }), sel: 0 }; }
+var START = startSpec();
+var spec = clone(START), versions = {}, current = '', guides = false, n = 0;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function valid(s) { return s && SHAPES[s.shape] && Array.isArray(s.parts) && s.parts.length && s.parts.every(function (p) { return SRC[p.from]; }); }
+try { versions = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { versions = {}; }
+if (valid(versions['']) ) spec = versions[''];
+function keep() { versions[''] = spec; try { localStorage.setItem(STORE, JSON.stringify(versions)); } catch (e) {} }
+function status(t) { $('#status').textContent = t; }
+
+/* pairing colors as CSS variables, for the piece root and for any part that overrides it */
+(function () {
+  var css = BRAND.pairs.map(function (p) { return '[data-pair="' + p.id + '"]{--bg:' + p.bg + ';--text:' + p.text + ';--accent:' + p.accent + ';--line:' + (p.line || p.text) + '}'; }).join('\n');
+  css += '\n.piece-root,.piece-root *{box-sizing:border-box}.piece-root{position:relative;margin:0;-webkit-font-smoothing:antialiased}';
+  css += '\n.piece-root{--font-display:' + BRAND.fonts.display + ';--font-body:' + BRAND.fonts.body + ';--font-label:' + BRAND.fonts.label + ';--pad:' + BRAND.pad + 'px}';
+  var st = document.createElement('style'); st.id = 'pair-style'; st.textContent = css; document.head.appendChild(st);
+})();
+function pairOf(p) { return p.pair || spec.pair; }
+function cur() { return spec.parts[Math.min(spec.sel || 0, spec.parts.length - 1)]; }
+
+/* ---------- the one renderer: preview, thumbnails, PNG, PDF and HTML all use it ---------- */
+function fill(el, raw) {
+  el.textContent = '';
+  String(raw || '').split('\n').forEach(function (line, i) {
+    if (i) el.appendChild(document.createElement('br'));
+    line.split(/(\*[^*]+\*)/).forEach(function (bit) {
+      if (!bit) return;
+      if (/^\*[^*]+\*$/.test(bit)) { var em = document.createElement('em'); em.className = 'hl'; em.textContent = bit.slice(1, -1); el.appendChild(em); }
+      else el.appendChild(document.createTextNode(bit));
+    });
+  });
+}
+function build(p) {
+  var sh = SHAPES[spec.shape], el = SRC[p.from].cloneNode(true);
+  el.style.width = sh.w + 'px'; el.style.height = sh.h + 'px';
+  el.style.setProperty('--safe-top', (sh.safe ? sh.safe.top : 0) + 'px');
+  el.style.setProperty('--safe-bottom', (sh.safe ? sh.safe.bottom : 0) + 'px');
+  el.setAttribute('data-pair', pairOf(p));
+  Array.prototype.forEach.call(el.querySelectorAll('[data-slot]'), function (e) {
+    var k = e.getAttribute('data-slot'); fill(e, p.slots[k]); if (!String(p.slots[k] || '').trim()) e.hidden = true;
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-asset]'), function (e) {
+    var it = resolve(p, e);
+    if (!it) { e.hidden = true; return; }
+    if (it.text != null) e.textContent = it.text;
+    else if (e.tagName === 'IMG') { e.src = it.src; if (!e.alt) e.alt = it.name; }
+    else e.style.backgroundImage = 'url("' + it.src + '")';
+  });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-toggle]'), function (e) { if (p.toggles[e.getAttribute('data-toggle')] === false) e.hidden = true; });
+  return el;
+}
+function kindsOf(e) { return (e.getAttribute('data-kinds') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+function allowed(it, p) { return !it.on || it.on.indexOf(pairOf(p)) >= 0; }
+// The pick, or, when the pick isn't used on this part's colors, the first library item of the same kind that is.
+function resolve(p, e) {
+  var it = item(p.assets[e.getAttribute('data-asset')]);
+  if (!it || allowed(it, p)) return it;
+  return lib().filter(function (x) { return x.kind === it.kind && allowed(x, p); })[0] || null;
+}
+function rootFor(sh) {
+  var r = document.createElement('div'); r.className = 'piece-root'; r.setAttribute('data-pair', spec.pair); r.setAttribute('data-shape', spec.shape);
+  r.style.width = sh.w + 'px'; r.style.height = sh.h + 'px'; return r;
+}
+
+/* ---------- preview ---------- */
+var shown = null;
+function draw() {
+  var sh = SHAPES[spec.shape], holder = $('#holder'), fr = $('#frame');
+  var narrow = window.matchMedia('(max-width: 960px)').matches;
+  var room = narrow ? Math.min(window.innerHeight * 0.7, 640) : fr.clientHeight - 8;
+  var k = Math.min((fr.clientWidth - 8) / sh.w, Math.max(200, room) / sh.h, 1);
+  holder.style.width = Math.round(sh.w * k) + 'px'; holder.style.height = Math.round(sh.h * k) + 'px';
+  holder.textContent = '';
+  var sc = rootFor(sh); sc.classList.add('scaled'); sc.style.transform = 'scale(' + k + ')';
+  shown = build(cur()); sc.appendChild(shown); holder.appendChild(sc);
+  if (guides && sh.safe) {
+    [['top', 0, sh.safe.top], ['bottom', sh.h - sh.safe.bottom, sh.safe.bottom]].forEach(function (g) {
+      var d = document.createElement('div'); d.className = 'guide'; d.style.top = Math.round(g[1] * k) + 'px'; d.style.height = Math.round(g[2] * k) + 'px'; holder.appendChild(d);
+    });
+  }
+  checkFit(); rail();
+}
+function boxOf(e) { var r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }
+function checkFit() {
+  var bad = false, part = shown;
+  if (part.scrollHeight > part.clientHeight + 1 || part.scrollWidth > part.clientWidth + 1) bad = true;
+  var sh = SHAPES[spec.shape], pb = boxOf(part), k = (pb[3] - pb[1]) / sh.h;
+  var safeTop = pb[1] + (sh.safe ? sh.safe.top : 0) * k, safeBottom = pb[3] - (sh.safe ? sh.safe.bottom : 0) * k;
+  var els = Array.prototype.filter.call(part.querySelectorAll('[data-slot],[data-asset],[data-toggle]'), function (e) { return e.offsetParent !== null && !e.querySelector('[data-slot],[data-asset]'); });
+  var bx = els.map(boxOf);
+  bx.forEach(function (b, i) {
+    if (b[2] - b[0] < 1) return;
+    if (b[3] > safeBottom + 1 || b[1] < safeTop - 1 || b[2] > pb[2] + 1) bad = true;
+    bx.forEach(function (c, j) {
+      if (j <= i || els[i].hasAttribute('data-overlap-ok') || els[j].hasAttribute('data-overlap-ok')) return;
+      if (b[0] < c[2] - 2 && b[2] > c[0] + 2 && b[1] < c[3] - 2 && b[3] > c[1] + 2) bad = true;
+    });
+  });
+  $('#fitwarn').hidden = !bad;
+  // line limits, measured on the drawn part
+  Array.prototype.forEach.call(part.querySelectorAll('[data-slot][data-lines]'), function (e) {
+    var w = $('#lines-' + e.getAttribute('data-slot')); if (!w) return;
+    var lh = parseFloat(getComputedStyle(e).lineHeight) || 1, lines = Math.round(e.offsetHeight / lh), max = +e.getAttribute('data-lines');
+    w.hidden = !(lines > max); if (lines > max) w.textContent = 'This runs to ' + lines + ' lines here; it works best in ' + max + ' or fewer.';
+  });
+  return bad;
+}
+function rail() {
+  var sh = SHAPES[spec.shape], ol = $('#rail'), k = 122 / sh.w; ol.textContent = '';
+  spec.parts.forEach(function (p, i) {
+    var li = document.createElement('li'), b = document.createElement('button'), th = document.createElement('div'), cap = document.createElement('span');
+    b.type = 'button'; b.setAttribute('aria-current', String(i === spec.sel)); if (p.hidden) b.className = 'off';
+    th.className = 'thumb'; th.style.height = Math.round(sh.h * k) + 'px';
+    var r = rootFor(sh); r.style.transform = 'scale(' + k + ')'; r.appendChild(build(p)); th.appendChild(r);
+    cap.className = 'cap'; cap.textContent = (i + 1) + '. ' + p.name + (p.hidden ? ' (hidden)' : '');
+    b.appendChild(th); b.appendChild(cap); b.addEventListener('click', function () { spec.sel = i; keep(); draw(); panel(); });
+    li.appendChild(b); ol.appendChild(li);
+  });
+}
+
+/* ---------- the panel ---------- */
+function choice(box, items, now, pick, cls) {
+  var lead = box.querySelector('.lead'); box.textContent = ''; if (lead) box.appendChild(lead);
+  items.forEach(function (it) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = cls || ''; b.setAttribute('aria-pressed', String(it.id === now));
+    if (it.bg) { var i = document.createElement('i'); i.style.background = it.bg; i.style.color = it.text; i.textContent = 'Aa'; b.appendChild(i); }
+    b.appendChild(document.createTextNode(it.name)); b.addEventListener('click', function () { pick(it.id); }); box.appendChild(b);
+  });
+}
+function count(t) { return String(t || '').replace(/\*/g, '').trim().split(/\s+/).filter(Boolean).length; }
+function warnEl(id) { var w = document.createElement('p'); w.className = 'warn'; w.id = id; w.hidden = true; return w; }
+function fields() {
+  var p = cur(), s = SRC[p.from], box = $('#fields'); box.textContent = '';
+  $('#partname').value = p.name;
+  var seen = {};
+  Array.prototype.forEach.call(s.querySelectorAll('[data-slot]'), function (e) {
+    var k = e.getAttribute('data-slot'); if (seen[k]) return; seen[k] = 1;
+    var lab = document.createElement('label'), sp = document.createElement('span'), multi = e.hasAttribute('data-multi');
+    var inp = document.createElement(multi ? 'textarea' : 'input'); if (!multi) inp.type = 'text';
+    sp.textContent = e.getAttribute('data-name') || k; inp.value = p.slots[k] || ''; lab.className = 'f';
+    var limit = +e.getAttribute('data-words') || 0, ww = warnEl('words-' + k);
+    function words() { var c = count(inp.value); ww.hidden = !(limit && c > limit); if (!ww.hidden) ww.textContent = 'Works best at ' + limit + ' words or fewer. This is ' + c + '.'; }
+    inp.addEventListener('input', function () {
+      if (!multi) inp.value = inp.value.replace(/\n/g, ' ');
+      p.slots[k] = inp.value; words(); keep(); draw(); exclaim();
+    });
+    lab.appendChild(sp); lab.appendChild(inp); lab.appendChild(ww); if (e.hasAttribute('data-lines')) lab.appendChild(warnEl('lines-' + k));
+    box.appendChild(lab); words();
+  });
+  var xw = warnEl('xwarn'); xw.textContent = 'No exclamation points on your graphics.'; box.appendChild(xw); exclaim();
+}
+function exclaim() { var p = cur(), all = Object.keys(p.slots).map(function (k) { return p.slots[k]; }).join(' '); $('#xwarn').hidden = !(BRAND.noExclamation && /!/.test(all)); }
+function assets() {
+  var p = cur(), s = SRC[p.from], box = $('#assets'); box.textContent = '';
+  Array.prototype.forEach.call(s.querySelectorAll('[data-asset]'), function (e) {
+    var k = e.getAttribute('data-asset'), kinds = kindsOf(e);
+    var lab = document.createElement('label'), sp = document.createElement('span'), sel = document.createElement('select'), note = document.createElement('p');
+    lab.className = 'f'; sp.textContent = e.getAttribute('data-name') || k; note.className = 'note';
+    var opts = lib().filter(function (x) { return !kinds.length || kinds.indexOf(x.kind) >= 0; });
+    opts.forEach(function (x) {
+      var o = document.createElement('option'); o.value = x.id; o.textContent = x.name;
+      if (x.on && x.on.indexOf(pairOf(p)) < 0) { o.disabled = true; o.textContent += ' (not on these colors)'; }
+      sel.appendChild(o);
+    });
+    var none = document.createElement('option'); none.value = 'none'; none.textContent = 'None'; sel.appendChild(none);
+    sel.value = p.assets[k] || 'none';
+    function explain() {
+      var it = item(sel.value), used = resolve(p, e); note.textContent = it ? (it.use || '') : ''; note.className = 'note';
+      if (it && !allowed(it, p)) {
+        note.className = 'warn';
+        note.textContent = used ? 'Using ' + used.name + ' here, since ' + it.name + ' isn’t used on these colors.' : it.name + ' isn’t used on these colors, so it’s left off. Pick another, or change the colors.';
+      }
+    }
+    sel.addEventListener('change', function () { p.assets[k] = sel.value; keep(); draw(); explain(); });
+    lab.appendChild(sp); lab.appendChild(sel); lab.appendChild(note); box.appendChild(lab); explain();
+    if (e.hasAttribute('data-upload')) {
+      var up = document.createElement('label'), us = document.createElement('span'), fi = document.createElement('input');
+      up.className = 'f'; us.textContent = 'Use your own photo (it stays in this browser tab)'; fi.type = 'file'; fi.accept = 'image/*';
+      fi.addEventListener('change', function () {
+        var f = fi.files[0]; if (!f) return;
+        var rd = new FileReader();
+        rd.onload = function () {
+          var id = 'own-' + (++n); own.push({ id: id, name: 'Your photo: ' + f.name, kind: kinds[0] || 'photo', use: 'Your own photo. It isn’t saved with versions, so download what you want to keep.', src: rd.result });
+          p.assets[k] = id; keep(); draw(); panel(); status('Photo added. It stays in this browser tab.');
+        };
+        rd.onerror = function () { status('That file did not open. Try a JPG or PNG.'); };
+        rd.readAsDataURL(f);
+      });
+      up.appendChild(us); up.appendChild(fi); box.appendChild(up);
+    }
+  });
+}
+function toggles() {
+  var p = cur(), s = SRC[p.from], box = $('#toggles'); box.textContent = '';
+  Array.prototype.forEach.call(s.querySelectorAll('[data-toggle]'), function (e) {
+    var k = e.getAttribute('data-toggle'), lab = document.createElement('label'), cb = document.createElement('input');
+    lab.className = 'check'; cb.type = 'checkbox'; cb.checked = p.toggles[k] !== false;
+    cb.addEventListener('change', function () { p.toggles[k] = cb.checked; keep(); draw(); });
+    lab.appendChild(cb); lab.appendChild(document.createTextNode('Show ' + (e.getAttribute('data-name') || k).toLowerCase())); box.appendChild(lab);
+  });
+}
+function panel() {
+  var p = cur(), i = spec.sel;
+  $('#part-title').textContent = 'Part ' + (i + 1) + ' of ' + spec.parts.length;
+  fields(); assets(); toggles();
+  choice($('#pairs'), BRAND.pairs, spec.pair, function (id) { spec.pair = id; keep(); draw(); panel(); }, 'pair');
+  var pp = $('#partpair'); pp.textContent = '';
+  [{ id: '', name: 'Same as the whole piece' }].concat(BRAND.pairs).forEach(function (x) { var o = document.createElement('option'); o.value = x.id; o.textContent = x.name; pp.appendChild(o); });
+  pp.value = p.pair || '';
+  choice($('#shapes'), Object.keys(SHAPES).map(function (k) { return { id: k, name: SHAPES[k].name }; }), spec.shape, function (id) { spec.shape = id; keep(); draw(); panel(); });
+  $('#guides-row').hidden = !SHAPES[spec.shape].safe;
+  $('#hide').textContent = p.hidden ? 'Show this part' : 'Hide this part';
+  $('#up').disabled = i === 0; $('#down').disabled = i === spec.parts.length - 1;
+  $('#remove').disabled = !p.copy;
+  var af = $('#addfrom'); af.textContent = '';
+  var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Pick a layout'; af.appendChild(o0);
+  ORDER.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = SRC[k].getAttribute('data-name') || k; af.appendChild(o); });
+  versionsMenu();
+}
+$('#partname').addEventListener('input', function () { cur().name = $('#partname').value || 'Untitled'; keep(); rail(); });
+$('#partpair').addEventListener('change', function () { cur().pair = $('#partpair').value; keep(); draw(); panel(); });
+$('#guides').addEventListener('change', function () { guides = $('#guides').checked; draw(); });
+function uid() { return 'p' + Date.now().toString(36) + (++n); }
+$('#dup').addEventListener('click', function () {
+  var c = clone(cur()); c.id = uid(); c.copy = true; c.name = c.name + ' (copy)';
+  spec.parts.splice(spec.sel + 1, 0, c); spec.sel++; keep(); draw(); panel(); status('Duplicated. You’re editing the copy.');
+});
+$('#hide').addEventListener('click', function () { var p = cur(); p.hidden = !p.hidden; keep(); draw(); panel(); status(p.hidden ? 'Hidden. It stays here but is left out of downloads.' : 'Showing again.'); });
+function move(d) { var i = spec.sel, j = i + d; if (j < 0 || j >= spec.parts.length) return; var t = spec.parts[i]; spec.parts[i] = spec.parts[j]; spec.parts[j] = t; spec.sel = j; keep(); draw(); panel(); }
+$('#up').addEventListener('click', function () { move(-1); });
+$('#down').addEventListener('click', function () { move(1); });
+$('#remove').addEventListener('click', function () { if (!cur().copy) return; spec.parts.splice(spec.sel, 1); spec.sel = Math.max(0, spec.sel - 1); keep(); draw(); panel(); status('Copy removed.'); });
+$('#addfrom').addEventListener('change', function () {
+  var k = $('#addfrom').value; if (!k) return;
+  var p = startPart(k, uid()); p.copy = true; spec.parts.splice(spec.sel + 1, 0, p); spec.sel++; keep(); draw(); panel(); status('Added a new ' + p.name.toLowerCase() + '.');
+});
+function twoClick(btn, label, again, act) {
+  var armed = false;
+  btn.addEventListener('click', function () {
+    if (!armed) { armed = true; btn.textContent = again; setTimeout(function () { armed = false; btn.textContent = label; }, 3000); return; }
+    armed = false; btn.textContent = label; act();
+  });
+}
+twoClick($('#resetpart'), 'Reset this part', 'Click again to reset', function () {
+  var p = cur(), f = startPart(p.from, p.id); f.copy = p.copy; f.name = p.name; spec.parts[spec.sel] = f; keep(); draw(); panel(); status('This part is back to its starting words and picks.');
+});
+twoClick($('#reset'), 'Start over', 'Click again to start over', function () {
+  spec = clone(START); current = ''; keep(); draw(); panel(); status('Back to how Claude made it.');
+});
+
+/* ---------- versions: kept in this browser when it allows; files work everywhere ---------- */
+function versionsMenu() {
+  var v = $('#ver'); v.textContent = '';
+  var o = document.createElement('option'); o.value = ''; o.textContent = 'Working copy'; v.appendChild(o);
+  Object.keys(versions).filter(Boolean).sort().forEach(function (k) { var x = document.createElement('option'); x.value = k; x.textContent = k; v.appendChild(x); });
+  v.value = current;
+}
+$('#saveas').addEventListener('click', function () {
+  var name = $('#vername').value.trim();
+  if (!name) { status('Give the version a name first.'); $('#vername').focus(); return; }
+  versions[name] = clone(spec); current = name;
+  var ok = true; try { localStorage.setItem(STORE, JSON.stringify(versions)); } catch (e) { ok = false; }
+  $('#vername').value = ''; versionsMenu();
+  status(ok ? 'Saved as “' + name + '” in this browser. Use “Save edits” to keep it anywhere.' : 'This view can’t keep versions. Use “Save edits” instead.');
+});
+$('#ver').addEventListener('change', function () {
+  var k = $('#ver').value; current = k;
+  if (k && valid(versions[k])) { spec = clone(versions[k]); keep(); status('Opened “' + k + '”. Edits go to the working copy until you save a version again.'); }
+  draw(); panel();
+});
+
+/* ---------- downloads: the artifact's downloads capability when there is one, a plain link otherwise ---------- */
+var dl = null;
+try { if (window.claude && window.claude.use) window.claude.use('downloads').then(function (x) { dl = x; }).catch(function () {}); } catch (e) {}
+function saveBlob(blob, name) {
+  if (dl) {
+    return dl.save({ filename: name, data: blob }).then(function () { status('Saved as ' + name + '.'); })
+      .catch(function (e) { var c = e && e.code; status(c === 'declined' ? 'Download cancelled.' : c === 'rate_limited' ? 'A download is already waiting for you to confirm.' : 'The download did not go through here. Try PDF (print).'); });
+  }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  status('Saved as ' + name + '. If nothing downloaded, try PDF (print).');
+  return Promise.resolve();
+}
+function slug(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50); }
+function styles() { return ['font-style', 'piece-style', 'pair-style'].map(function (id) { return $('#' + id).textContent; }).join('\n'); }
+function picture(p) {
+  // Draws one part to a PNG through an SVG image. Chrome, Edge and Firefox allow this; Safari doesn't.
+  var sh = SHAPES[spec.shape], root = rootFor(sh), st = document.createElement('style');
+  st.textContent = styles(); root.appendChild(st); root.appendChild(build(p));
+  root.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+  var xml = new XMLSerializer().serializeToString(root);
+  var doc = '<svg xmlns="http://www.w3.org/2000/svg" width="' + sh.w + '" height="' + sh.h + '"><foreignObject x="0" y="0" width="100%" height="100%">' + xml + '</foreignObject></svg>';
+  return new Promise(function (ok, no) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = sh.w; c.height = sh.h; c.getContext('2d').drawImage(img, 0, 0);
+        c.toBlob(function (b) { b ? ok(b) : no(new Error('blocked')); }, 'image/png');
+      } catch (e) { no(e); }
+    };
+    img.onerror = function () { no(new Error('blocked')); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(doc);
+  });
+}
+function fileName(p, i, ext) { return slug(BRAND.name) + '-' + String(i + 1).padStart(2, '0') + '-' + (slug(p.name) || 'part') + '-' + spec.shape + '.' + ext; }
+var BLOCKED = 'This browser won’t turn the page into a picture. Use PDF (print), or open this file in Chrome.';
+$('#png').addEventListener('click', function () {
+  var p = cur(); status('Making the picture');
+  picture(p).then(function (b) { return saveBlob(b, fileName(p, spec.sel, 'png')); }).catch(function () { status(BLOCKED); });
+});
+$('#pngall').addEventListener('click', function () {
+  var list = spec.parts.map(function (p, i) { return [p, i]; }).filter(function (x) { return !x[0].hidden; }), done = 0;
+  if (!list.length) { status('Every part is hidden. Show one first.'); return; }
+  status('Making ' + list.length + ' pictures');
+  list.reduce(function (pr, x) { return pr.then(function () { return picture(x[0]).then(function (b) { done++; return saveBlob(b, fileName(x[0], x[1], 'png')); }); }); }, Promise.resolve())
+    .then(function () { status('Saved ' + done + ' pictures.'); }).catch(function () { status(BLOCKED); });
+});
+$('#pdf').addEventListener('click', function () {
+  var sh = SHAPES[spec.shape], box = $('#print'), pg = document.getElementById('page-size'); box.textContent = '';
+  var root = rootFor(sh); root.style.height = 'auto'; box.appendChild(root);
+  spec.parts.forEach(function (p) { if (!p.hidden) root.appendChild(build(p)); });
+  if (!pg) { pg = document.createElement('style'); pg.id = 'page-size'; document.head.appendChild(pg); }
+  pg.textContent = '@page { size: ' + sh.w + 'px ' + sh.h + 'px; margin: 0; } @media print { #print .part { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }';
+  status('Opening the print window. Choose Save as PDF there.');
+  try { window.print(); } catch (e) { status('This view blocked printing. Download as HTML, open it in a browser and print from there.'); }
+});
+$('#html').addEventListener('click', function () {
+  var sh = SHAPES[spec.shape], root = rootFor(sh); root.style.height = 'auto';
+  spec.parts.forEach(function (p) { if (!p.hidden) { var b = build(p); b.style.marginBottom = '24px'; root.appendChild(b); } });
+  var doc = '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>' + BRAND.name.replace(/</g, '') + '</title><style>body{margin:24px;background:#ddd}\n' + styles() + '</style></head><body>' + root.outerHTML + '</body></html>';
+  saveBlob(new Blob([doc], { type: 'text/html' }), slug(BRAND.name) + '-' + spec.shape + '.html');
+});
+$('#savefile').addEventListener('click', function () {
+  var out = { studio: STORE, saved: new Date().toISOString(), spec: spec };
+  saveBlob(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), slug(BRAND.name) + '-studio-edits.json');
+});
+$('#openfile').addEventListener('click', function () { $('#openinput').click(); });
+$('#openinput').addEventListener('change', function () {
+  var f = $('#openinput').files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var o = JSON.parse(rd.result), s = o && o.spec;
+      s.parts.forEach(function (p) { Object.keys(p.assets).forEach(function (k) { if (p.assets[k] !== 'none' && !item(p.assets[k])) p.assets[k] = startPart(p.from).assets[k]; }); });
+      if (!valid(s)) throw new Error('bad');
+      spec = s; spec.sel = 0; current = ''; keep(); draw(); panel(); status('Opened your saved edits.');
+    } catch (e) { status('That file isn’t a saved studio file for this piece.'); }
+    $('#openinput').value = '';
+  };
+  rd.readAsText(f);
+});
+
+/* ---------- start ---------- */
+$('#title').textContent = BRAND.name + ' studio';
+$('#fontnote').textContent = BRAND.fontNote;
+panel(); draw(); status('Ready');
+window.addEventListener('resize', function () { draw(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+window.__studio = { spec: function () { return spec; }, draw: draw, panel: panel, fit: function () { return !$('#fitwarn').hidden; }, picture: picture, build: build };
+})();
+</script>
+</body>
+</html>
