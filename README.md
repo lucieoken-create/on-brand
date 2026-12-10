@@ -1,6 +1,8 @@
 # on-brand
 
-A Claude skill that turns your brand into a design system Claude follows, then makes on-brand social posts, emails, decks, PDFs and web pages from it.
+A skill that turns your brand into a design system your AI tools follow, then makes on-brand social posts, emails, decks, PDFs and web pages from it.
+
+I built and tested it mostly with Claude, but it's meant to be portable. The skill and the system it writes for you are plain files, so they also work in Codex and other tools that read skills or `AGENTS.md`, and you can hand DESIGN.md to ChatGPT, Lovable or a designer. Where a step depends on Claude (claude.ai artifacts, the in-chat save card), the skill says so and gives the fallback.
 
 > **Status: in testing.** This is a working draft (0.1.0). I'm running it on my own brand now, and the first tagged release comes after that. Expect changes, and tell me what breaks.
 
@@ -40,6 +42,8 @@ Claude can already design things and hold a design system for you, right in a ch
 ## Edit what it makes
 
 Any single piece (a post, a banner, a flyer) can come back as an editable page. Change the words, switch between your own brand colors, pick a shape, download. Every option on the page is already in your system, so you can't knock it off-brand by exploring. You choose whether that happens every time, only when you say yes, or never, and if you'll use it, the editor is set up for your brand during setup. It doesn't save anything, so it works on every Claude plan. In claude.ai it opens as an artifact next to the chat (that needs "Code execution and file creation" turned on). Anywhere else, it comes as an .html file that works in any browser, download included.
+
+For bigger pieces there's a studio. It wraps anything made as a web page, including a piece Claude already made: a carousel, a run of slides, a set of email headers. Each part sits in a rail you can duplicate, hide, reorder and reset. Every line of words is a field, photos and logos come from menus of your approved assets (your folder keeps a short list of them, with a note on where each one goes), and colors come from your named pairings. Download a PNG of one part or all of them, a PDF, or the HTML. Save named versions in your browser, or save your edits as a small file you can open again anywhere, or hand back to Claude for the next round. Your brand's own skill carries the studio, so it works in Codex, Cursor or ChatGPT too: there it comes as an .html file you open in a browser.
 
 ## Take it to Canva, Adobe and Office
 
@@ -157,13 +161,15 @@ This repo is the source of truth. When I update the skill, the version number an
 
 **December 2026:** a new test at the end of setup (`reference/test.md`). A fresh session with only your folder rebuilds one of your real pieces from its words, the two get compared side by side and the gaps written into your files, then it tries to talk the system out of its own rules. Your skill now says that removing a never needs the brand owner's say-so. Also new: `measure_page.py` (and `measure_page.js` for browser tools) measures a site as it's drawn (content width, column splits, headline size next to the screen, section spacing) so layout rules start from numbers, and the rebuild test compares those numbers too. And `check_piece.py` checks an HTML piece against your DESIGN.md (off-palette colors, other fonts, shadows, gradients, failing contrast, sizes and spacing your system never mentions); your skill gets a copy. Layout rules are now written as how parts relate, with one number, and only where a tool would get it wrong otherwise.
 
+**December 2026, studios:** a studio for pieces with more than one part, or pieces that already exist (`reference/studio.md`, `templates/studio.html`): parts you can duplicate, hide, reorder and reset, words as fields, a per-part color override, library menus, named versions, an edits file that works anywhere, and PNG, PDF and HTML downloads. Each brand folder gets a library list (`library/LIBRARY.md`) and `embed_library.py` writes it into a studio. Motion and video studios come later.
+
 **0.1.0** (November 2026): working draft, in testing. Not yet released.
 
 ## What's next
 
 - **Now:** the design system and pieces made from it.
-- **Now, new:** edit mode, described above.
-- **Later:** a brand studio. One page with your brand guide (logos, colors, type, which file to use where) and a place to make new pieces from a few starting layouts. The rules for building one are already in [`reference/editing.md`](plugins/on-brand/skills/on-brand/reference/editing.md), so you can ask Claude to try it today; a tested version comes in a later release.
+- **Now:** edit mode and studios, described above.
+- **Later:** motion and video studios (scenes on a timeline, exported as video), and a brand home page that puts your guide, library and starting layouts in one place.
 
 ## Credits
 

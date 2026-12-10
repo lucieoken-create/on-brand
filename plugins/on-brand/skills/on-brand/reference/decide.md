@@ -51,7 +51,7 @@ Ask in this order. The wording is a guide; adjust it to the person and what you 
    - **"Will you print anything?"** (Flyers, signs, bags, stickers, business cards.) If yes, the documents file gets print values: RGB, plus CMYK marked as a starting point to confirm with the printer, and a note to ask the printer for a Pantone match for anything printed in volume.
    - **"When I make something for you, how do you want it?"** Offer the choices as a short list:
      1. A finished image or PDF, ready to post or print
-     2. An editable page, where they change the words, pick between their brand's color pairings and sizes, and download the image
+     2. An editable page, where they change the words, pick between their brand's color pairings, photos and logos and sizes, and download the result (for pieces with several parts, like carousels and slide runs, this is a studio)
      3. A PowerPoint or Word file
      4. A file to finish in Canva or Adobe (a PDF or PowerPoint they upload there, where it opens as an editable design)
      5. Whatever fits each piece

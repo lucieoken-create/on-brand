@@ -17,13 +17,18 @@ Name it `<brand-slug>-design/`, for example `low-tide-goods-design/` (Low Tide G
   reference/
     principles.md   copied from this skill: the checks every piece goes through
     editing.md      copied from this skill: rules for editable pieces
+    studio.md       copied from this skill: wrapping pieces in a studio, the library, versions
     voice.md        only if they have a voice or brand context doc: a copy of it
   templates/
     edit-post.html  from this skill's starter, filled in for this brand if they'll edit pieces (see below)
+    studio.html     from this skill's starter, with this brand's pairings, fonts, limits and library (see below)
+  library/
+    LIBRARY.md      from templates/library.md: each approved asset, its kind, which pairings it sits on, and where it goes
   scripts/
     contrast.py     copied from this skill: the contrast checker
     check_piece.py  copied from this skill: checks an HTML piece against DESIGN.md (needs contrast.py beside it)
     make_ase.py     copied from this skill: writes the Adobe swatch file
+    embed_library.py  copied from this skill: writes the library into a studio
   kit/              for people and other tools (see below)
     brand-guide.html  from templates/brand-guide.html: the one-page visual guide (and brand-guide.pdf if rendered)
     brand-kit.md    from templates/brand-kit.md: colors, fonts, logos and setup steps
@@ -73,6 +78,8 @@ Everyone gets the rest of `kit/` too, so the brand travels to the tools they alr
 ### The editor, filled in for the brand
 
 If they'll use editable pieces (`Edit mode: always` or `ask`), fill in `templates/edit-post.html` for their brand now, during setup, following `reference/editing.md`: their color pairings, fonts embedded, their mark and tag if they have them, word limits and refusals, and a layout for each shape. Then making an editable piece later only means changing the words. Mention editable pieces in the skill's `description` so it's clear the skill offers them. With `never`, copy the starter as it is, so it's there if they change their mind.
+
+Do the same for the studio, following `reference/studio.md`: fill in `BRAND` and `SHAPES` in `templates/studio.html` for their brand and formats, and leave the starter parts as neutral examples (each real piece brings its own). Write `library/LIBRARY.md` from what they shared: each logo color, approved photos, patterns, ASCII pieces, icons, with a plain name, the pairings each may sit on and a one-line note on where it goes. Then run `python3 scripts/embed_library.py library/LIBRARY.md --into templates/studio.html` and open the studio once to check the menus. Write the library even with `Edit mode: never`; it's also a plain list of their approved assets.
 
 ## Filling in the templates
 

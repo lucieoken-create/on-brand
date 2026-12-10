@@ -1,6 +1,6 @@
 # Editing: pieces the person can tweak themselves
 
-Read this before building an editable piece (edit mode) or anything bigger, like a brand studio. It holds the rules that make an editor usable by someone who is not a designer, and that keep every edit inside the brand.
+Read this before building an editable piece (edit mode) or a studio (`reference/studio.md`). It holds the rules that make an editor usable by someone who is not a designer, and that keep every edit inside the brand.
 
 ## Edit mode in one paragraph
 
@@ -63,13 +63,6 @@ Embedding adds up: fonts, a logo in three colors and a photo can pass half a meg
 5. Set each shape's values in `SHAPES` (photo height, headline scale, mark size) and check the safe zones against `formats/social.md`. If the layout in DESIGN.md differs from the template's (centered, photo-led, a rule under the label), change `render` to match. Keep it one function.
 6. Run the checks in rule 12.
 
-## Going further: a brand studio
+## Going further: a studio
 
-A studio is the same idea at full size: a page with the brand guide (logos to download, colors, type, which file to use where) and a "make something" side that turns a headline and details into several layouts to pick from and edit. It is planned as a later release of on-brand.
-
-If someone asks for one now, build it from these rules plus four more:
-
-- **Starting points and copies.** Ship a few starting layouts. Editing happens on a copy ("Duplicate"), so a starting point is always there to return to, and copies are named by the person.
-- **Versions need storage.** Saved versions only work where the page can keep data (paid plans today). Say that up front, and keep the download path working without it.
-- **Assets are a library, not uploads each time.** Logos, marks, patterns and approved photos sit in a rail and are placed by clicking, each with a note on where it may be used.
-- **Budget for testing.** A studio is a small app. One pass will produce something simpler than a hand-tuned one, and it gets good through rounds of use and fixes. Tell the person that before starting.
+For anything with more than one part (a carousel, a run of slides, a set of headers), anything that pulls from the brand's library, or a piece that already exists and now needs to be editable, use a studio instead: `reference/studio.md` and `templates/studio.html`. The rules above all hold; that file adds parts, the library, versions and the edits file.

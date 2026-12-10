@@ -81,6 +81,8 @@ Check the `Edit mode:` line in the brand's SKILL.md and follow `reference/editin
 
 Edit mode is for single pieces with a few slots (social posts, banners, covers, email headers, flyers). If the brand's `templates/edit-post.html` is already filled in for them, change only the words and choices in `START`, and the layout only if this piece is different.
 
+For a piece with several parts (a carousel, slides, a set of headers), one that uses the brand's library, or one that already exists, offer a studio instead and follow `reference/studio.md`: "Want this as a studio so you can change the words, swap photos and colors, and download it yourself?" If they bring back a saved edits file from a studio, apply it before changing anything else.
+
 **Where it opens:**
 
 - **claude.ai:** publish it as an artifact, so it opens beside the chat. Declare the `downloads` capability so its download button works inside the artifact (see rule 9 in `reference/editing.md`). Artifacts work on every plan, but only with "Code execution and file creation" turned on: Settings > Capabilities, or on Team and Enterprise, Organization settings > Capabilities (an owner turns it on). On phones, artifacts can be viewed in the Claude apps; editing works best on the web or desktop.

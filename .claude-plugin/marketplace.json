@@ -1,6 +1,6 @@
 {
   "name": "on-brand",
-  "description": "Turn your brand into a design system Claude follows, then make on-brand posts, emails, decks, PDFs and web pages from it",
+  "description": "Turn your brand into a design system your AI tools follow, then make on-brand posts, emails, decks, PDFs and web pages from it",
   "owner": { "name": "Lucie Oken" },
   "plugins": [
     {
