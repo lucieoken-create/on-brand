@@ -4,6 +4,8 @@ The person shares something (an image, a PDF, a screenshot, a page) and wants to
 
 ## What to look for
 
+If the piece is HTML (or you made it and have the HTML) and you can run code, start with `python3 scripts/check_piece.py piece.html --design DESIGN.md`. It catches the code-level misses in steps 1 to 4 (off-palette colors, other fonts, shadows, gradients, failing contrast, sizes and spacing the system never mentions). Report its problem lines in your list, and treat its check lines as leads to look at, not findings. For an image or PDF, go by eye.
+
 Go through these in order and note only real problems:
 
 1. **Colors.** Any color not in the tokens? Is the accent overused or used on the wrong things? Do the shares roughly match DESIGN.md?
