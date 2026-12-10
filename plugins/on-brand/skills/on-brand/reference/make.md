@@ -42,6 +42,8 @@ Show both side by side and name two or three specific differences ("the accent o
 
 **Then one more format.** If they make more than one kind of piece, show the after piece's message as a second kind too (a Story for a post, a flyer for an event). This checks that the system carries, not just one layout. Carry the look across as it is. If it feels disconnected, check size, alignment and spacing before reopening the colors or fonts.
 
+**Then test the files on their own.** Run `reference/test.md`: a fresh session rebuilds one of their real pieces from the folder alone, you compare the two side by side and fix the gaps, then it tries to break the rules. Do this before asking what's off, so their feedback goes on taste, not on gaps the test would have caught.
+
 ## Output
 
 Hand the piece over the way the brand's SKILL.md `Delivery:` line says, unless the request asks for something else.
@@ -96,7 +98,7 @@ Ask what's off, in their words. If the answer is a new rule ("never put text ove
 
 Also ask: "Do you have a piece that gets this right?" The most useful examples often come up here, once the person can see what's missing, rather than at the start. Read anything they share the same way as in `reference/pull.md` (step 3), then update the system.
 
-At the end of `start`, this round is part of setup: pull, interview, write, the test piece, then one round of "what's off?" and `update`. That round is where the rules that matter most usually show up.
+At the end of `start`, this round is part of setup: pull, interview, write, the test piece, the rebuild and break-it tests, then one round of "what's off?" and `update`. That round is where the rules that matter most usually show up.
 
 ## The handover
 
