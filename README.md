@@ -6,15 +6,27 @@ A Claude skill that turns your brand into a design system Claude follows, then m
 
 I'm Lucie Oken. I run [hijinx](https://hijinx.studio), and everything I make with AI starts from one design system: my site, my decks, my social posts, even my business card. AI makes things fast, but without a system everything looks like everyone else's. This skill is the process I used, packaged so you can do it for your own brand.
 
-![The same LinkedIn post made twice from the same request and facts. Left, Claude with no system: cream ground, coral circle, rounded cards, a bullet dot. Right, with the hijinx design system: grape and lavender, square corners, an amber highlight on the line that matters, ASCII art.](images/hijinx-before-after.jpg)
-
-*The same request with the same facts, made twice in fresh sessions. Left: no system. It's clean, and it could be anyone's. Right: with my hijinx system. (I built hijinx's system by hand before on-brand existed. on-brand is how you get yours.)*
-
 ## What it does
 
 1. **Pull.** It looks at what your brand already has: your website, a brand guide PDF, screenshots, or a design file from another tool. It tells you what it found and how sure it is about each value.
 2. **Decide.** It asks you up to ten questions, one at a time, about the things no tool can see: who it's for, what each color is for, what your brand would never do, and how much text belongs on an image.
 3. **Make.** It writes your system and makes a test post, once without the system and once with it, so you can see the difference. After that, ask for social posts and banners, email headers, slides, PDFs and flyers, or a web page, and they follow your rules. Anything else visual works too; it just doesn't have its own rules file yet.
+
+## Before and after
+
+Each pair below is the same request with the same facts, made twice in fresh sessions. The left side had nothing else. The right side had a design system.
+
+The left sides don't look bad, because AI's default taste keeps getting better. But it guessed at the look, and the guesses broke rules each brand has: colors outside the palette, the wrong type, decoration the brand would never use. It's clean work that could be anyone's.
+
+I spent nearly three months on my hijinx design system: making things with it, reviewing every piece and feeding each correction back in. on-brand packages that process, from pulling what your brand already has to the questions, the close review and the tests, so you can skip most of those months and start from a system that already knows your rules.
+
+![The same LinkedIn post made twice from the same request and facts. Left, Claude with no system: cream ground, coral circle, rounded cards, a bullet dot. Right, with the hijinx design system: grape and lavender, square corners, an amber highlight on the line that matters, ASCII art.](images/hijinx-before-after.jpg)
+
+*hijinx, my studio. I built this system by hand before on-brand existed; on-brand is that process, packaged.*
+
+![The same December email for Low Tide Goods, made twice. Left, no system: navy header, cream ground, terracotta labels, clip-art jars, centered text. Right, with its on-brand system: white paper, the tide ring in the corner, one photo, one soft blue panel for the hours.](images/low-tide-before-after.jpg)
+
+*Low Tide Goods, a made-up shop I use for teaching. Its system was made with on-brand, and the right side also had the brand's files (logo, photos, fonts, the tide ring). The prompt, the facts and both results are in [examples/low-tide-email](examples/low-tide-email).*
 
 ## How this differs from Claude Design
 
