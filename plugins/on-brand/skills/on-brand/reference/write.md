@@ -4,7 +4,7 @@ Write only after the person approves the summary from `decide`.
 
 ## The folder
 
-Name it `<brand-slug>-design/`, for example `low-tide-goods-design/`. Before writing, check that the name isn't taken: look for an existing folder or skill with the same name (in Claude Code, `~/.claude/skills/` and the project's `.claude/skills/`; in Codex, its skills folder; in claude.ai, ask whether they already have a skill for this brand). If it is, suggest another name, like `<brand-slug>-brand-system`, and say why. Two skills with one name means the wrong one loads.
+Name it `<brand-slug>-design/`, for example `low-tide-goods-design/` (Low Tide Goods is a made-up demo brand). Before writing, check that the name isn't taken: look for an existing folder or skill with the same name (in Claude Code, `~/.claude/skills/` and the project's `.claude/skills/`; in Codex, its skills folder; in claude.ai, ask whether they already have a skill for this brand). If it is, suggest another name, like `<brand-slug>-brand-system`, and say why. Two skills with one name means the wrong one loads.
 
 ```
 <brand>-design/

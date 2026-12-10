@@ -43,7 +43,7 @@ Plus a one-page visual guide to your brand (to keep, or send to a designer or pr
 You use on-brand once per brand. What it hands you at the end is your brand's own skill, installed where you work:
 
 1. **on-brand, once:** it looks at what you have, asks its questions, writes your files, makes a test piece, tests the files in a fresh session that has never seen your brand, and takes one round of feedback.
-2. **The handover:** your system is installed as its own skill (say, `low-tide-goods-design`).
+2. **The handover:** your system is installed as its own skill (say, `low-tide-goods-design`; Low Tide Goods is a made-up shop I use to test on-brand, not a real brand).
 3. **From then on, your skill:** ask for what you want ("Make a LinkedIn post for our workshop on Dec 6") without mentioning on-brand. When something looks off, say so, and your skill writes the fix into your files.
 
 Your skill doesn't need on-brand to keep working. It carries its own checks and its own update steps, and it works in Claude, Codex, and other tools that read skills or `AGENTS.md`. Come back to on-brand to set up another brand or a client, or for a bigger rework.
