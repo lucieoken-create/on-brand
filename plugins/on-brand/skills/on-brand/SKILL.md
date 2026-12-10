@@ -44,12 +44,13 @@ Read the request and pick one. If it's unclear and no system exists yet, start w
 
 | The person wants to | Mode | Read |
 | --- | --- | --- |
-| Set up their brand from scratch or from a site | `start` | `reference/pull.md`, `reference/decide.md`, `reference/write.md`, then `reference/make.md` for the test piece, `reference/test.md` for the rebuild and break-it tests, and one round of feedback |
+| Set up their brand from scratch or from a site | `start` | `reference/pull.md`, `reference/decide.md`, `reference/write.md`, then `reference/make.md` for the test piece, `reference/test.md` for the rebuild and break-it tests, `reference/evals.md` to save them as the brand's golden evals, and one round of feedback |
 | Only extract a system from a site, guide or screenshots | `pull` | `reference/pull.md` |
 | Make a social post, email, deck, PDF, flyer or web page with an existing system | `make` | `reference/make.md` and the matching file in `formats/` (social, email, slides, documents, web) |
 | Tweak a piece themselves (change the words, switch colors, download) | `make`, editable | `reference/editing.md` and `templates/edit-post.html` |
 | Check whether a piece fits the system | `check` | `reference/check.md` |
 | Test whether a system holds up on its own (rebuild a piece from the files alone, try to break the rules) | `test` | `reference/test.md` |
+| Rerun the brand's fixed tests after a change, or set them up | `evals` | `reference/evals.md` |
 | Change a decision or add a new rule | `update` | `reference/update.md` |
 
 **If the brand already has its own skill** (a folder with DESIGN.md, PRODUCT.md and a SKILL.md, made by on-brand or otherwise), that skill is the one to use for making pieces and updating rules. Say so in one line and follow its files. on-brand's own modes are for setting up a new brand or client, checking a piece against a system, or a bigger rework.
