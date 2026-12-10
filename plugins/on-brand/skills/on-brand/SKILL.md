@@ -61,7 +61,8 @@ If the person attaches a DESIGN.md or PRODUCT.md without a skill around it, go s
 
 Work out the environment once and pick methods to match. Don't ask the person what environment they're in.
 
-- **Claude Code, Codex or another agent with a shell and network:** you can run `scripts/extract_site.py` on a URL, save files to disk, and render HTML to PNG or PDF (see Output in `reference/make.md` for fallbacks when Playwright isn't installed). Permission prompts for running scripts or fetching pages are normal; if one is declined or blocked, say so and use the next method.
+- **Claude Code, Codex or another agent with a shell and network:** you can run `scripts/extract_site.py` on a URL (and `scripts/measure_page.py` when Playwright is installed, to measure the page as it's drawn), save files to disk, and render HTML to PNG or PDF (see Output in `reference/make.md` for fallbacks when Playwright isn't installed). Permission prompts for running scripts or fetching pages are normal; if one is declined or blocked, say so and use the next method.
+- **A browser tool (Claude in Chrome, the desktop app's browser):** you can paste `scripts/measure_page.js` into its JavaScript runner to measure layout on a live page, and take screenshots.
 - **claude.ai:** you can run scripts in a sandbox that usually can't reach outside websites, and you can read attached PDFs and images. Ask for screenshots or a brand PDF instead of fetching the site, and deliver files as downloads (a zip for the folder).
 - **No code tools at all:** run the interview in chat and write DESIGN.md and PRODUCT.md as text blocks the person copies and saves.
 
