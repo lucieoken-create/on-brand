@@ -78,4 +78,4 @@ Tell the person in a few plain lines, with the side-by-side image. For example:
 
 Keep the examples to the two or three gaps they'd recognize, in their words, not the full list. Name any intended differences ("the coral period on the headline is your new rule, so the old page doesn't have it").
 
-Save the comparison image and a short README (the date, the piece, what was found and fixed, the break-it results) in `examples/rebuild-test/` in their folder. Keep the PNGs, not the rebuild's HTML. Then go on to "After they see it" in `reference/make.md`.
+Save the comparison image and a short README (the date, the piece, what was found and fixed, the break-it results) in `examples/rebuild-test/` in their folder. Keep the PNGs, not the rebuild's HTML. Then write down the piece, the words file and the prompts as the brand's golden evals (`reference/evals.md`), so the same tests can be rerun after every change. Then go on to "After they see it" in `reference/make.md`.

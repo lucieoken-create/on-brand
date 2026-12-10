@@ -32,6 +32,7 @@ Name it `<brand-slug>-design/`, for example `low-tide-goods-design/` (Low Tide G
     fonts/          the font files and their licenses, when you can get them (see below)
   examples/         the test piece from make: before.html, after.html (and PNGs if rendered)
     rebuild-test/   from test: the side-by-side image and a short README
+  evals/            from evals: golden.md (the fixed tests and their scorecard, from templates/evals.md), the words file and original PNGs for the rebuild, and runs/<date>/ side-by-sides
 ```
 
 **The folder has to work without on-brand.** After setup, the brand's own skill is what people use to make things and to update the rules, in Claude, Codex or anything else that reads skills or `AGENTS.md`. That's why the principles, the editing rules, the contrast script and the update steps (in its SKILL.md) travel with it. Copy those files as they are; their paths match this skill's, so links inside them still work.
