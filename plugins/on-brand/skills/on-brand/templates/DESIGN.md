@@ -72,7 +72,7 @@ Headlines in {{sentence case / title case}}. {{Any other type rules: no all caps
 
 ## Layout
 
-{{Roomy or dense, how much margin, alignment habits (left-aligned, centered), grid notes. One short paragraph.}}
+{{Roomy or dense, how much margin, alignment habits (left-aligned, centered), grid notes. One short paragraph. When the page was measured, write layout as shares and relations with the desktop pixel value in brackets: content runs about 88% of the width (88px margins); the feature row splits 60/40; sections have about 96px above and below; the hero headline is about 7% of the screen width and always breaks onto two lines.}}
 
 ## Elevation & Depth
 

@@ -32,7 +32,7 @@ The session that rebuilds must have only the brand's folder and the words file. 
 
 ## 3. Compare side by side
 
-Render the original and the rebuild at the same size (desktop and phone for web, the exact format size for anything else) and put them next to each other in one image. Look at the whole, then go through it in this order. Fix the first difference you find before looking for the next, since one fix often explains several differences.
+Render the original and the rebuild at the same size (desktop and phone for web, the exact format size for anything else) and put them next to each other in one image. For web pages, also run `scripts/measure_page.py` (or `measure_page.js` in a browser tool) on both at the same widths and compare the numbers section by section: column splits, headline size and line count, section heights and padding. Differences of a few percent in a column split or a line that breaks differently are easy to miss by eye and plain in the numbers. Look at the whole, then go through it in this order. Fix the first difference you find before looking for the next, since one fix often explains several differences.
 
 1. **Structure.** Which parts exist, in what order, and how each is built: a split or a stack, a numbered row or a labeled one, a full-width band or a box. This is where most gaps are.
 2. **The largest type:** size, weight, line height.
