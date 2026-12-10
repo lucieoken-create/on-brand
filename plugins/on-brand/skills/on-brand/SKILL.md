@@ -25,7 +25,7 @@ Plus format rules for the pieces they make most, the principles and tools it nee
 At the start of `start`, before the first question, tell the person in a few plain lines what will happen and what they'll end up with. Cover:
 
 - what they're getting: their own skill, a set of brand files any AI tool can use to make on-brand graphics
-- how: you'll look at what they share, ask up to ten questions one at a time (short answers are fine), write the files, make a test piece and fix what's off
+- how: you'll look at what they share, ask up to ten questions one at a time (short answers are fine), write the files, make a test piece, test the files in a fresh session that hasn't seen their brand, and fix what's off
 - about half an hour, or longer if they're starting from scratch (see "Starting from scratch" in `reference/decide.md`)
 - where it ends up: saved to their account as a skill (in claude.ai, under Customize > Skills), so it works in any chat or project. You'll walk them through saving it at the end.
 - the scope: this is about how the brand looks, plus the few writing rules that affect graphics (how many words go on an image). It isn't a full voice or content guide.
@@ -44,11 +44,12 @@ Read the request and pick one. If it's unclear and no system exists yet, start w
 
 | The person wants to | Mode | Read |
 | --- | --- | --- |
-| Set up their brand from scratch or from a site | `start` | `reference/pull.md`, `reference/decide.md`, `reference/write.md`, then `reference/make.md` for the test piece and one round of feedback |
+| Set up their brand from scratch or from a site | `start` | `reference/pull.md`, `reference/decide.md`, `reference/write.md`, then `reference/make.md` for the test piece, `reference/test.md` for the rebuild and break-it tests, and one round of feedback |
 | Only extract a system from a site, guide or screenshots | `pull` | `reference/pull.md` |
 | Make a social post, email, deck, PDF, flyer or web page with an existing system | `make` | `reference/make.md` and the matching file in `formats/` (social, email, slides, documents, web) |
 | Tweak a piece themselves (change the words, switch colors, download) | `make`, editable | `reference/editing.md` and `templates/edit-post.html` |
 | Check whether a piece fits the system | `check` | `reference/check.md` |
+| Test whether a system holds up on its own (rebuild a piece from the files alone, try to break the rules) | `test` | `reference/test.md` |
 | Change a decision or add a new rule | `update` | `reference/update.md` |
 
 **If the brand already has its own skill** (a folder with DESIGN.md, PRODUCT.md and a SKILL.md, made by on-brand or otherwise), that skill is the one to use for making pieces and updating rules. Say so in one line and follow its files. on-brand's own modes are for setting up a new brand or client, checking a piece against a system, or a bigger rework.

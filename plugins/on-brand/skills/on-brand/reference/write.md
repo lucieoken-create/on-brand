@@ -4,7 +4,7 @@ Write only after the person approves the summary from `decide`.
 
 ## The folder
 
-Name it `<brand-slug>-design/`, for example `low-tide-goods-design/`. Before writing, check that the name isn't taken: look for an existing folder or skill with the same name (in Claude Code, `~/.claude/skills/` and the project's `.claude/skills/`; in Codex, its skills folder; in claude.ai, ask whether they already have a skill for this brand). If it is, suggest another name, like `<brand-slug>-brand-system`, and say why. Two skills with one name means the wrong one loads.
+Name it `<brand-slug>-design/`, for example `low-tide-goods-design/` (Low Tide Goods is a made-up demo brand). Before writing, check that the name isn't taken: look for an existing folder or skill with the same name (in Claude Code, `~/.claude/skills/` and the project's `.claude/skills/`; in Codex, its skills folder; in claude.ai, ask whether they already have a skill for this brand). If it is, suggest another name, like `<brand-slug>-brand-system`, and say why. Two skills with one name means the wrong one loads.
 
 ```
 <brand>-design/
@@ -30,6 +30,7 @@ Name it `<brand-slug>-design/`, for example `low-tide-goods-design/`. Before wri
   assets/           logo and image files they provided, and any versions you made from them
     fonts/          the font files and their licenses, when you can get them (see below)
   examples/         the test piece from make: before.html, after.html (and PNGs if rendered)
+    rebuild-test/   from test: the side-by-side image and a short README
 ```
 
 **The folder has to work without on-brand.** After setup, the brand's own skill is what people use to make things and to update the rules, in Claude, Codex or anything else that reads skills or `AGENTS.md`. That's why the principles, the editing rules, the contrast script and the update steps (in its SKILL.md) travel with it. Copy those files as they are; their paths match this skill's, so links inside them still work.
@@ -81,7 +82,7 @@ If they'll use editable pieces (`Edit mode: always` or `ask`), fill in `template
 - **Text in template slots:** the starter templates put small text (labels, footers, the highlighted fact) in a color slot. Before using one, check each slot's color against the passing pairs in DESIGN.md. If a palette's secondary or accent fails as small text, use the text color there, or put the fact in a block of the accent with readable text on it.
 - **formats/** files: copy the starter rules for each chosen format (social, email, slides, documents, web) and fill in the brand-specific parts (which colors go where, headline size in their font, word limits from their copy answers). Delete starter lines that conflict with their decisions. Keep the "Keep the specs current" section and the "Specs last checked" date in social.md; if you checked specs during setup, set the date to today.
 - **tokens.css**: one variable per token, same names as DESIGN.md.
-- **SKILL.md**: set `name` to the folder name (`<brand-slug>-design`, or the alternative if that was taken), fill in the brand name, list the kinds of pieces they make in the `description`, and set `Delivery:` and `Edit mode:` from their answer. Keep the "Keeping this system current" section as it is.
+- **SKILL.md**: set `name` to the folder name (`<brand-slug>-design`, or the alternative if that was taken), fill in the brand name, list the kinds of pieces they make in the `description`, set `Delivery:` and `Edit mode:` from their answer, and name who can remove a never (the person, or for a client's brand, the client). Keep the "Keeping this system current" section as it is.
 - Mark any value still **estimated** with a short comment so they can fix it later.
 
 ## Checks before handing over
@@ -103,4 +104,4 @@ Write the folder now, so the test piece can use it. Installing it as a skill is 
   3. Or attach the two files to any chat when making something.
 - **No code tools:** print DESIGN.md and PRODUCT.md as two separate text blocks and tell them to save each as a file with that exact name.
 
-Then go to `reference/make.md` and make the test piece. Setup isn't finished at the test piece: it ends after one round of feedback (see "After they see it" in make.md).
+Then go to `reference/make.md` and make the test piece, then run `reference/test.md`. Setup isn't finished at the test piece: it ends after one round of feedback (see "After they see it" in make.md).
