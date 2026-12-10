@@ -110,34 +110,34 @@ p.warn { color: #8a4b00; background: #fff3d6; padding: 6px 8px; font-size: 13px;
       <label class="check" id="guides-row" hidden style="margin:0"><input type="checkbox" id="guides">Show what the app covers (preview only)</label>
     </div>
     <div class="frame" id="frame"><div class="holder" id="holder"></div></div>
-    <ol class="rail" id="rail" aria-label="Parts"></ol>
+    <ol class="rail" id="rail"></ol>
   </section>
   <aside class="panel">
-    <h2 class="sec" id="part-title">This part</h2>
-    <label class="f"><span>Name of this part (only you see it)</span><input type="text" id="partname"></label>
+    <h2 class="sec" id="part-title"></h2>
+    <label class="f"><span data-say="Name of this {one} (only you see it)"></span><input type="text" id="partname"></label>
     <div id="fields"></div>
     <div id="assets"></div>
     <div id="choices"></div>
     <div id="toggles"></div>
-    <p class="warn" id="fitwarn" hidden>The words run past the edge of this part, or two things overlap. Cut a few words, pick a smaller photo or turn something off.</p>
+    <p class="warn" id="fitwarn" hidden><span data-say="The words run past the edge of this {one}, or two things overlap."></span> Cut a few words, pick a smaller photo or turn something off.</p>
     <h2 class="sec">Look</h2>
     <div class="row" id="pairs" role="group" aria-label="Colors for the whole piece"><span class="lead">Colors for the whole piece</span></div>
-    <label class="f"><span>Colors for this part</span><select id="partpair"></select></label>
-    <h2 class="sec">Parts</h2>
+    <label class="f"><span data-say="Colors for this {one}"></span><select id="partpair"></select></label>
+    <h2 class="sec" data-say="{Many}"></h2>
     <div class="grid2">
-      <button id="dup">Duplicate this part</button>
-      <button id="hide">Hide this part</button>
+      <button id="dup" data-say="Duplicate this {one}"></button>
+      <button id="hide"></button>
       <button id="up">Move earlier</button>
       <button id="down">Move later</button>
       <button id="remove">Remove this copy</button>
-      <button id="resetpart">Reset this part</button>
+      <button id="resetpart" data-say="Reset this {one}"></button>
     </div>
-    <label class="f"><span>Add a part from a starting layout</span><select id="addfrom"></select></label>
+    <label class="f"><span data-say="Add a {one} from a starting layout"></span><select id="addfrom"></select></label>
     <h2 class="sec">Finish</h2>
     <p class="note" style="margin:0 0 8px">Download</p>
     <div class="grid2">
-      <button class="main" id="png">This part, PNG</button>
-      <button id="pngall">Every part, PNG</button>
+      <button class="main" id="png" data-say="This {one}, PNG"></button>
+      <button id="pngall" data-say="Every {one}, PNG"></button>
       <button id="pdf">PDF (print)</button>
       <button id="html">HTML</button>
     </div>
@@ -207,6 +207,7 @@ var BRAND = {
   ],
   fonts: { display: 'Georgia, serif', body: 'system-ui, sans-serif', label: 'system-ui, sans-serif' },
   pad: 96,                    // the outer margin on a 1080-wide part
+  unit: { one: 'slide', many: 'slides' },   // what this piece's parts are called: slide, frame, header, page
   noExclamation: false,       // true if PRODUCT.md bans exclamation points on graphics
   fontNote: 'Shown in stand-in fonts here. For your exact fonts, ask Claude to embed the font files.'
 };
@@ -231,6 +232,11 @@ var PIECE = 'starter';       // a short id for this piece, so its saved versions
 var STORE = 'on-brand-studio:' + BRAND.name + ':' + PIECE;
 
 /* ---------- setup ---------- */
+var U = BRAND.unit || { one: 'part', many: 'parts' };
+function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function say(t) { return t.replace(/\{one\}/g, U.one).replace(/\{many\}/g, U.many).replace(/\{One\}/g, cap(U.one)).replace(/\{Many\}/g, cap(U.many)); }
+Array.prototype.forEach.call(document.querySelectorAll('[data-say]'), function (e) { e.textContent = say(e.getAttribute('data-say')); });
+document.getElementById('rail').setAttribute('aria-label', cap(U.many));
 function svg(s) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }
 var $ = function (s) { return document.querySelector(s); };
 var SRC = {}, ORDER = [];
@@ -482,7 +488,7 @@ function choices() {
 }
 function panel() {
   var p = cur(), i = spec.sel;
-  $('#part-title').textContent = 'Part ' + (i + 1) + ' of ' + spec.parts.length;
+  $('#part-title').textContent = cap(U.one) + ' ' + (i + 1) + ' of ' + spec.parts.length;
   fields(); assets(); choices(); toggles();
   choice($('#pairs'), BRAND.pairs, spec.pair, function (id) { spec.pair = id; keep(); draw(); panel(); }, 'pair');
   var pp = $('#partpair'); pp.textContent = '';
@@ -490,7 +496,7 @@ function panel() {
   pp.value = p.pair || '';
   choice($('#shapes'), Object.keys(SHAPES).map(function (k) { return { id: k, name: SHAPES[k].name }; }), spec.shape, function (id) { spec.shape = id; keep(); draw(); panel(); });
   $('#guides-row').hidden = !SHAPES[spec.shape].safe;
-  $('#hide').textContent = p.hidden ? 'Show this part' : 'Hide this part';
+  $('#hide').textContent = say(p.hidden ? 'Show this {one}' : 'Hide this {one}');
   $('#up').disabled = i === 0; $('#down').disabled = i === spec.parts.length - 1;
   $('#remove').disabled = !p.copy;
   var af = $('#addfrom'); af.textContent = '';
@@ -522,8 +528,8 @@ function twoClick(btn, label, again, act) {
     armed = false; btn.textContent = label; act();
   });
 }
-twoClick($('#resetpart'), 'Reset this part', 'Click again to reset', function () {
-  var p = cur(), f = startPart(p.from, p.id); f.copy = p.copy; f.name = p.name; spec.parts[spec.sel] = f; keep(); draw(); panel(); status('This part is back to its starting words and picks.');
+twoClick($('#resetpart'), say('Reset this {one}'), 'Click again to reset', function () {
+  var p = cur(), f = startPart(p.from, p.id); f.copy = p.copy; f.name = p.name; spec.parts[spec.sel] = f; keep(); draw(); panel(); status(say('This {one} is back to its starting words and picks.'));
 });
 twoClick($('#reset'), 'Start over', 'Click again to start over', function () {
   spec = clone(START); current = ''; keep(); draw(); panel(); status('Back to how Claude made it.');
@@ -583,7 +589,7 @@ function picture(p) {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(doc);
   });
 }
-function fileName(p, i, ext) { return slug(BRAND.name) + '-' + String(i + 1).padStart(2, '0') + '-' + (slug(p.name) || 'part') + '-' + spec.shape + '.' + ext; }
+function fileName(p, i, ext) { return slug(BRAND.name) + '-' + String(i + 1).padStart(2, '0') + '-' + (slug(p.name) || U.one) + '-' + spec.shape + '.' + ext; }
 var BLOCKED = 'This browser won’t turn the page into a picture. Use PDF (print), or open this file in Chrome.';
 $('#png').addEventListener('click', function () {
   var p = cur(); status('Making the picture');
@@ -591,7 +597,7 @@ $('#png').addEventListener('click', function () {
 });
 $('#pngall').addEventListener('click', function () {
   var list = spec.parts.map(function (p, i) { return [p, i]; }).filter(function (x) { return !x[0].hidden; }), done = 0;
-  if (!list.length) { status('Every part is hidden. Show one first.'); return; }
+  if (!list.length) { status(say('Every {one} is hidden. Show one first.')); return; }
   status('Making ' + list.length + ' pictures');
   list.reduce(function (pr, x) { return pr.then(function () { return picture(x[0]).then(function (b) { done++; return saveBlob(b, fileName(x[0], x[1], 'png')); }); }); }, Promise.resolve())
     .then(function () { status('Saved ' + done + ' pictures.'); }).catch(function () { status(BLOCKED); });
