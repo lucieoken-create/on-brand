@@ -172,7 +172,8 @@ p.warn { color: #8a4b00; background: #fff3d6; padding: 6px 8px; font-size: 13px;
 var BRAND = {
   name: '{{Brand}}',
   // Only pairings that pass contrast (scripts/contrast.py): text on bg, accent on bg.
-  // Optional per pairing: hlText (text inside a highlight band), photoPanel (the band behind words on a photo).
+  // Optional per pairing: dark: true (for art with tint 'dark'), mark (the highlight band or underline color, if not the accent), hlText (text inside a
+  // highlight band), photoPanel (the band behind words on a photo). Check hlText on mark with contrast.py too.
   pairs: [
     { id: 'light', name: 'Ink on paper', bg: '#F6F5F1', text: '#1E1E1E', accent: '#9E3B23', line: '#1E1E1E' },
     { id: 'dark',  name: 'Paper on ink', bg: '#1E1E1E', text: '#F6F5F1', accent: '#F0A58F', line: '#F6F5F1' }
@@ -203,6 +204,8 @@ var SHAPES = {
 // The brand library, from library/LIBRARY.md (scripts/embed_library.py writes this block).
 // kind: logo, photo, pattern, ascii, icon, audio. Images and sound are data URIs; ascii pieces are text.
 // use: where it may go, shown under the menu. on: the pairings it may sit on (leave out for all).
+// tint: 'text' or 'accent' recolors one-color art (an ASCII export, a single-color logo) to the pairing;
+// 'dark' keeps its colors on light pairings and recolors it on pairings marked dark: true.
 /* LIBRARY START */
 var LIBRARY = [
   { id: 'logo', name: 'Logo', kind: 'logo', on: ['light'], use: 'Closing scene only.', src: svg('<svg xmlns="http://www.w3.org/2000/svg" width="264" height="112" viewBox="0 0 132 56"><text x="0" y="44" font-family="Georgia,serif" font-size="48" textLength="132" lengthAdjust="spacingAndGlyphs" fill="#1E1E1E">Brand</text></svg>') },
@@ -217,6 +220,21 @@ var STORE = 'on-brand-video:' + BRAND.name + ':' + PIECE;
 /* ---------- motion names (the brand's motion line picks which of these appear) ---------- */
 var ENTER = { rise: 'Rise into place', fade: 'Fade in', words: 'Word by word', type: 'Typed out', none: 'Already there' };
 var TRANS = { cut: 'Cut', fade: 'Fade through', push: 'Push from the right', wipe: 'Wipe across', rise: 'Rise over' };
+/* How each transition draws: A is the scene going out (settled), B the scene coming in, p runs 0 to 1 (eased).
+   z has the frame size (w, h) and the incoming and outgoing pairings (G, from). A brand with its own transition
+   adds one here and names it in TRANS and BRAND.motion.trans. */
+var TRANSITIONS = {
+  cut:  { draw: function (ctx, A, B) { ctx.drawImage(B, 0, 0); } },
+  fade: { draw: function (ctx, A, B, p) { ctx.drawImage(A, 0, 0); ctx.globalAlpha = p; ctx.drawImage(B, 0, 0); } },
+  push: { draw: function (ctx, A, B, p, z) { ctx.drawImage(A, -p * z.w, 0); ctx.drawImage(B, (1 - p) * z.w, 0); } },
+  rise: { draw: function (ctx, A, B, p, z) { ctx.drawImage(A, 0, -p * z.h * 0.25); ctx.drawImage(B, 0, (1 - p) * z.h); } },
+  wipe: { draw: function (ctx, A, B, p, z) {
+    var band = z.w * 0.12, edge = p * (z.w + band);
+    ctx.drawImage(A, 0, 0);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.max(0, edge - band), z.h); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore();
+    ctx.fillStyle = z.G.accent; ctx.fillRect(Math.max(0, edge - band), 0, Math.min(band, edge), z.h);
+  } }
+};
 var PHOTO_MOVES = { zoom: 'Slow zoom in', pan: 'Slow pan', still: 'Still' };
 var PLACES = { top: 'Top', middle: 'Middle', bottom: 'Bottom' };
 
@@ -271,7 +289,7 @@ function eio(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) /
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function slug(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50); }
 function allowedEnter() { return BRAND.motion.enter.filter(function (k) { return ENTER[k]; }); }
-function allowedTrans() { var t = BRAND.motion.trans.filter(function (k) { return TRANS[k]; }); if (t.indexOf('cut') < 0) t.push('cut'); return t; }
+function allowedTrans() { var t = BRAND.motion.trans.filter(function (k) { return TRANS[k] && TRANSITIONS[k]; }); if (t.indexOf('cut') < 0) t.push('cut'); return t; }
 function pairById(id) { return BRAND.pairs.filter(function (p) { return p.id === id; })[0] || BRAND.pairs[0]; }
 
 /* ---------- the spec: every word and pick lives here, and the renderer draws only from it ---------- */
@@ -360,7 +378,8 @@ function drawBlock(ctx, L, x, y, G, o) {
   o = o || {}; var how = o.enter || 'none', lt = o.lt == null ? 99 : o.lt, at = o.start || 0, color = o.color || G.text;
   var alignRight = o.align === 'right';
   font(ctx, L.role, L.size); ctx.textBaseline = 'alphabetic';
-  var asc = L.size * 0.8, n = 0, chars = Math.floor((lt - at) * 34);
+  var all = 0; L.lines.forEach(function (l) { l.words.forEach(function (w) { all += w.t.length + 1; }); });
+  var asc = L.size * 0.8, n = 0, chars = Math.floor((lt - at) * Math.max(34, all / 1.6));   // typing never takes more than 1.6 s
   L.lines.forEach(function (line, i) {
     var by = y + i * L.lh + asc, ox = alignRight ? x - line.w : x, a = 1, dy = 0;
     if (how === 'rise') { var p = eo3(clamp((lt - at - i * 0.08) / 0.6)); a = p; dy = (1 - p) * L.size * 0.45; }
@@ -375,11 +394,11 @@ function drawBlock(ctx, L, x, y, G, o) {
       var next = line.words[j + 1], tw = text === w.t ? w.w : ctx.measureText(text).width;
       if (w.hl && BRAND.highlight === 'band') {
         var padX = L.size * 0.12, ext = next && next.hl && text === w.t ? L.sp : 0;
-        ctx.fillStyle = G.accent; ctx.fillRect(ox + w.x - (j && line.words[j - 1].hl ? 0 : padX), by + wdy - asc * 1.02, tw + ext + (j && line.words[j - 1].hl ? 0 : padX) + (ext ? 0 : padX), L.size * 1.12);
+        ctx.fillStyle = G.mark || G.accent; ctx.fillRect(ox + w.x - (j && line.words[j - 1].hl ? 0 : padX), by + wdy - asc * 1.02, tw + ext + (j && line.words[j - 1].hl ? 0 : padX) + (ext ? 0 : padX), L.size * 1.12);
         ctx.fillStyle = G.hlText || G.bg;
       } else ctx.fillStyle = w.hl && BRAND.highlight === 'color' ? G.accent : color;
       ctx.fillText(text, ox + w.x, by + wdy);
-      if (w.hl && BRAND.highlight === 'underline') { ctx.fillStyle = G.accent; ctx.fillRect(ox + w.x, by + wdy + L.size * 0.12, tw + (next && next.hl ? L.sp : 0), Math.max(2, L.size * 0.06)); }
+      if (w.hl && BRAND.highlight === 'underline') { ctx.fillStyle = G.mark || G.accent; ctx.fillRect(ox + w.x, by + wdy + L.size * 0.12, tw + (next && next.hl ? L.sp : 0), Math.max(2, L.size * 0.06)); }
     });
   });
   ctx.globalAlpha = 1;
@@ -470,8 +489,19 @@ function drawArt(ctx, it, b, G) {
     ctx.textBaseline = 'alphabetic';
     return;
   }
-  var im = IMG[it.id]; if (!im) return;
+  var im = picture(it, G); if (!im) return;
   var r = Math.min(b.w / im.width, b.h / im.height); ctx.drawImage(im, b.x, b.y, im.width * r, im.height * r);
+}
+// A library image, recolored to the pairing when the item has tint: 'text' or 'accent' (one-color art such as
+// ASCII exports, so it works on every pairing), or 'dark' (its own colors on light pairings, the text color on
+// pairings marked dark: true). Recolored copies are kept.
+var TINT = {};
+function picture(it, G) {
+  var im = IMG[it.id]; if (!im || !it.tint || (it.tint === 'dark' && !G.dark)) return im;
+  var color = it.tint === 'dark' ? G.text : G[it.tint] || G.text, key = it.id + '|' + color; if (TINT[key]) return TINT[key];
+  var c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+  var x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
+  return (TINT[key] = c);
 }
 function cover(ctx, im, x, y, w, h, zoom, panX) {
   var r = Math.max(w / im.width, h / im.height) * zoom, iw = im.width * r, ih = im.height * r;
@@ -514,7 +544,7 @@ function drawEnd(ctx, g, s, G, lt, M) {
     box(M, 'Button', g.x0, by, bw, bh); y = by + bh;
   }
   if (s.slots.url) { var L = words(ctx, g, s, 'url', 'body', z.body, 1.3); var uy = y + 32 * g.u; drawBlock(ctx, L, g.x0, uy, G, { enter: s.enter === 'none' ? 'none' : 'fade', lt: lt, start: at + 0.5 }); box(M, 'Web address', g.x0, uy, L.w, L.h); }
-  var logo = resolve(s, 'logo'), im = logo && IMG[logo.id];
+  var logo = resolve(s, 'logo'), im = logo && picture(logo, G);
   if (im) { var lh = 96 * g.u, lw = im.width * lh / im.height, lx = g.x1 - lw, ly = g.yb - lh; ctx.globalAlpha = a; ctx.drawImage(im, lx, ly, lw, lh); ctx.globalAlpha = 1; box(M, 'Logo', lx, ly, lw, lh); if (M) M.logo = true; }
 }
 function rrect(ctx, x, y, w, h, r) {
@@ -529,6 +559,10 @@ function drawFooter(ctx, g, s, G) {
   ctx.fillText(cap(spec.footer.left), g.x0, g.yb);
   var r = cap(spec.footer.right); ctx.fillText(r, g.x1 - ctx.measureText(r).width, g.yb); ctx.globalAlpha = 1;
 }
+
+// The brand's own decoration on every scene (frame lines, a corner mark, a grid of dots). Empty in the starter.
+// Draw it from g (x0, x1, y0, yb, pad, w, h, u) so it re-lays out per shape, and keep it out of the words' way.
+function drawFrame(ctx, g, s, G, lt) {}
 
 /* ---------- the one renderer: preview, stills, the video export and the headless render all use it ---------- */
 function shown(sp) { return sp.scenes.filter(function (s) { return !s.hidden; }); }
@@ -545,6 +579,7 @@ function paintScene(ctx, sp, s, lt, M) {
   ctx.save(); ctx.globalAlpha = 1; ctx.fillStyle = G.bg; ctx.fillRect(0, 0, sh.w, sh.h);
   TYPES[s.type].draw(ctx, g, s, G, lt, M);
   drawFooter(ctx, g, s, G);
+  drawFrame(ctx, g, s, G, lt);
   ctx.restore();
   if (M) M.g = g;
 }
@@ -558,17 +593,8 @@ function render(ctx, sp, t) {
   bufA = buffer(bufA, sh.w, sh.h); bufB = buffer(bufB, sh.w, sh.h);
   paintScene(bufA.getContext('2d'), sp, prev.s, prev.dur + lt);
   paintScene(bufB.getContext('2d'), sp, s, lt);
-  ctx.save();
-  if (s.trans === 'fade') { ctx.drawImage(bufA, 0, 0); ctx.globalAlpha = p; ctx.drawImage(bufB, 0, 0); }
-  else if (s.trans === 'push') { ctx.drawImage(bufA, -p * sh.w, 0); ctx.drawImage(bufB, (1 - p) * sh.w, 0); }
-  else if (s.trans === 'rise') { ctx.drawImage(bufA, 0, -p * sh.h * 0.25); ctx.drawImage(bufB, 0, (1 - p) * sh.h); }
-  else if (s.trans === 'wipe') {
-    var G = pairById(pairOf(s)), edge = p * (sh.w + sh.w * 0.12);
-    ctx.drawImage(bufA, 0, 0);
-    ctx.beginPath(); ctx.rect(0, 0, Math.max(0, edge - sh.w * 0.12), sh.h); ctx.clip(); ctx.drawImage(bufB, 0, 0);
-    ctx.restore(); ctx.save(); ctx.fillStyle = G.accent; ctx.fillRect(Math.max(0, edge - sh.w * 0.12), 0, Math.min(sh.w * 0.12, edge), sh.h);
-  } else ctx.drawImage(bufB, 0, 0);
-  ctx.restore();
+  var T = TRANSITIONS[s.trans] || TRANSITIONS.cut;
+  ctx.save(); T.draw(ctx, bufA, bufB, p, { w: sh.w, h: sh.h, G: pairById(pairOf(s)), from: pairById(pairOf(prev.s)) }); ctx.restore();
 }
 function drawGuides(ctx, sp) {
   var sh = SHAPES[sp.shape], s = sh.safe; if (!s) return;

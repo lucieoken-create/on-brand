@@ -20,6 +20,8 @@ kind is logo, photo, pattern, ascii, icon or audio. A .txt file goes in as text 
 an image of any kind goes in as an image (ASCII exported as PNG or WebP included). audio is music
 for templates/video-studio.html: an .mp3 or .m4a, embedded as it is.
 on lists the pairing ids the item may sit on, separated by commas; leave it empty for all.
+An optional tint column (text, accent or dark) has one-color art recolored to each pairing in the video studio
+(dark: only on pairings marked dark).
 The studio replaces everything between /* LIBRARY START */ and /* LIBRARY END */, and with --fonts,
 between /* FONTS START */ and /* FONTS END */: each @font-face in the CSS file with its font file embedded.
 """
@@ -105,7 +107,9 @@ def shrink(data, mime, max_w):
         return data, mime
     im = im.resize((max_w, round(im.height * max_w / im.width)), Image.LANCZOS)
     buf = io.BytesIO()
-    if mime == "image/png" and im.mode in ("RGBA", "LA", "P"):
+    if mime == "image/webp":
+        im.save(buf, "WEBP", quality=88, method=6)
+    elif mime == "image/png" and im.mode in ("RGBA", "LA", "P"):
         im.save(buf, "PNG", optimize=True)
     else:
         im.convert("RGB").save(buf, "JPEG", quality=85)
@@ -134,6 +138,8 @@ def build(md_path, only=None, max_w=None):
             item["on"] = on
         if r.get("use"):
             item["use"] = r["use"]
+        if r.get("tint", "").lower() in ("text", "accent", "dark"):
+            item["tint"] = r["tint"].lower()
         if path.suffix.lower() == ".txt":
             item["text"] = path.read_text(encoding="utf-8").rstrip("\n")
             total += len(item["text"])
@@ -168,15 +174,16 @@ def main():
     block, items, problems, total = build(a.library, only, a.max_width)
     if a.into:
         html = replace_between(a.into.read_text(encoding="utf-8"), START, END, block, a.into)
-        print(f"Wrote {len(items)} library items into {a.into} ({total // 1000} KB embedded).")
+        said = [f"Wrote {len(items)} library items into {a.into} ({total // 1000} KB embedded)."]
         if a.fonts:
             weights = {x.strip() for x in a.weights.split(",")} if a.weights else None
             fblock, n, fprob, ftotal = fonts_block(a.fonts, weights)
             html = replace_between(html, FSTART, FEND, fblock, a.into)
             problems += fprob
             total += ftotal
-            print(f"Wrote {n} font faces into {a.into} ({ftotal // 1000} KB).")
-        a.into.write_text(html, encoding="utf-8")
+            said.append(f"Wrote {n} font faces into {a.into} ({ftotal // 1000} KB).")
+        a.into.write_text(html, encoding="utf-8")   # write before printing, so a closed pipe can't skip it
+        print("\n".join(said))
     else:
         print(block)
     for p in problems:
