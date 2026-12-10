@@ -7,13 +7,16 @@
 <!-- Studio starter. One page, no outside files. It wraps a piece that already exists (a carousel, a slide run,
      a set of email headers, a one-off post) so the person can edit it inside the brand's rules.
      Steps are in reference/studio.md. In short:
-       1. Paste the piece's parts into <template id="source">, one <section class="part"> per slide, scene or frame.
+       1. Paste the piece's parts into the source template further down, one section.part per slide, scene or frame.
        2. Mark what can change: data-slot (words), data-asset (a pick from the library), data-toggle (on or off).
        3. Fill BRAND (pairings that pass contrast), SHAPES and LIBRARY in the script, and the piece's CSS in #piece-style.
      Published as a claude.ai artifact, declare the downloads capability so the download buttons work there. -->
 
 <!-- Embedded brand fonts go here, as @font-face rules with base64 data (rule 10 in reference/editing.md). -->
-<style id="font-style"></style>
+<style id="font-style">
+/* FONTS START */
+/* FONTS END */
+</style>
 
 <!-- The piece's own look. Replace with the piece's CSS. Use var(--bg), var(--text), var(--accent) and var(--line)
      for colors, so every pairing works, and [data-shape="..."] rules where a shape needs its own layout. -->
@@ -114,6 +117,7 @@ p.warn { color: #8a4b00; background: #fff3d6; padding: 6px 8px; font-size: 13px;
     <label class="f"><span>Name of this part (only you see it)</span><input type="text" id="partname"></label>
     <div id="fields"></div>
     <div id="assets"></div>
+    <div id="choices"></div>
     <div id="toggles"></div>
     <p class="warn" id="fitwarn" hidden>The words run past the edge of this part, or two things overlap. Cut a few words, pick a smaller photo or turn something off.</p>
     <h2 class="sec">Look</h2>
@@ -144,16 +148,20 @@ p.warn { color: #8a4b00; background: #fff3d6; padding: 6px 8px; font-size: 13px;
     </div>
     <input type="file" id="openinput" accept=".json,application/json" hidden>
     <div class="row"><button id="reset">Start over</button></div>
-    <p class="note" id="hint">Wrap a phrase in *asterisks* to put it in the accent color. Press Enter for a new line. Every option here is already in your brand system.</p>
+    <p class="note" id="hint">Wrap a phrase in *asterisks* to highlight it. Press Enter for a new line. Every option here is already in your brand system.</p>
     <p class="note" id="fontnote"></p>
   </aside>
 </main>
 <div id="print"></div>
 
-<!-- The piece. One <section class="part"> per slide, scene or frame. data-name is what the person sees.
+<!-- The piece. One section with class "part" per slide, scene or frame. data-name is what the person sees.
      data-slot="key" marks words (data-name, data-words for a word limit, data-lines for a line limit, data-multi for Enter).
      data-asset="key" marks a library pick (data-kinds="photo,pattern", data-default="library id" or "none", data-upload to allow their own photo).
-     data-toggle="key" marks something they can switch off (data-default="off" to start hidden). -->
+     data-toggle="key" marks something they can switch off (data-default="off" to start hidden).
+     data-choice="key" offers named options (data-options="soft:Soft,strong:Strong", data-choice-default, and data-choice-name when the element also has a data-name); the pick
+       lands on the element as data-value, so the piece's CSS decides what each option looks like. One choice per element;
+       wrap the element to give it a second one.
+     data-bleed lets art run off the edge; data-gap="48" asks for that much room between it and everything else. -->
 <template id="source">
   <!-- Example parts, so the starter opens with something in it. Replace them with the real piece's parts. -->
   <section class="part" data-part="cover" data-name="Cover">
@@ -237,11 +245,16 @@ function rawText(el) {
   return c.textContent.replace(/[ \t]+\n/g, '\n').trim();
 }
 function startPart(from, id) {
-  var s = SRC[from], p = { id: id || from, from: from, name: s.getAttribute('data-name') || from, hidden: false, pair: '', slots: {}, assets: {}, toggles: {} };
+  var s = SRC[from], p = { id: id || from, from: from, name: s.getAttribute('data-name') || from, hidden: false, pair: '', slots: {}, assets: {}, toggles: {}, choices: {} };
   Array.prototype.forEach.call(s.querySelectorAll('[data-slot]'), function (e) { p.slots[e.getAttribute('data-slot')] = rawText(e); });
   Array.prototype.forEach.call(s.querySelectorAll('[data-asset]'), function (e) { p.assets[e.getAttribute('data-asset')] = e.getAttribute('data-default') || 'none'; });
   Array.prototype.forEach.call(s.querySelectorAll('[data-toggle]'), function (e) { p.toggles[e.getAttribute('data-toggle')] = e.getAttribute('data-default') !== 'off'; });
+  Array.prototype.forEach.call(s.querySelectorAll('[data-choice]'), function (e) { var o = options(e); p.choices[e.getAttribute('data-choice')] = e.getAttribute('data-choice-default') || (o[0] && o[0].id); });
   return p;
+}
+// data-options="soft:Soft,strong:Strong" becomes [{ id: 'soft', name: 'Soft' }, ...]
+function options(e) {
+  return (e.getAttribute('data-options') || '').split(',').map(function (x) { var a = x.split(':'); return { id: a[0].trim(), name: (a[1] || a[0]).trim() }; }).filter(function (o) { return o.id; });
 }
 function startSpec() { return { pair: BRAND.pairs[0].id, shape: Object.keys(SHAPES)[0], parts: ORDER.map(function (k) { return startPart(k); }), sel: 0 }; }
 var START = startSpec();
@@ -255,7 +268,11 @@ function status(t) { $('#status').textContent = t; }
 
 /* pairing colors as CSS variables, for the piece root and for any part that overrides it */
 (function () {
-  var css = BRAND.pairs.map(function (p) { return '[data-pair="' + p.id + '"]{--bg:' + p.bg + ';--text:' + p.text + ';--accent:' + p.accent + ';--line:' + (p.line || p.text) + '}'; }).join('\n');
+  // Every color named in a pairing becomes a CSS variable: bg becomes var(--bg), hlText becomes var(--hl-text).
+  var css = BRAND.pairs.map(function (p) {
+    var v = { line: p.text }; Object.keys(p).forEach(function (k) { if (k !== 'id' && k !== 'name') v[k] = p[k]; });
+    return '[data-pair="' + p.id + '"]{' + Object.keys(v).map(function (k) { return '--' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }) + ':' + v[k]; }).join(';') + '}';
+  }).join('\n');
   css += '\n.piece-root,.piece-root *{box-sizing:border-box}.piece-root{position:relative;margin:0;-webkit-font-smoothing:antialiased}';
   css += '\n.piece-root{--font-display:' + BRAND.fonts.display + ';--font-body:' + BRAND.fonts.body + ';--font-label:' + BRAND.fonts.label + ';--pad:' + BRAND.pad + 'px}';
   var st = document.createElement('style'); st.id = 'pair-style'; st.textContent = css; document.head.appendChild(st);
@@ -292,6 +309,7 @@ function build(p) {
     else e.style.backgroundImage = 'url("' + it.src + '")';
   });
   Array.prototype.forEach.call(el.querySelectorAll('[data-toggle]'), function (e) { if (p.toggles[e.getAttribute('data-toggle')] === false) e.hidden = true; });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-choice]'), function (e) { var v = (p.choices || {})[e.getAttribute('data-choice')]; if (v) e.setAttribute('data-value', v); });
   return el;
 }
 function kindsOf(e) { return (e.getAttribute('data-kinds') || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -328,17 +346,24 @@ function draw() {
 function boxOf(e) { var r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }
 function checkFit() {
   var bad = false, part = shown;
-  if (part.scrollHeight > part.clientHeight + 1 || part.scrollWidth > part.clientWidth + 1) bad = true;
+  // words pushing past the bottom of the part (art that's meant to bleed is left out of this one)
+  var bleeds = Array.prototype.slice.call(part.querySelectorAll('[data-bleed]')), was = bleeds.map(function (e) { return e.style.display; });
+  bleeds.forEach(function (e) { e.style.display = 'none'; });
+  if (part.scrollHeight > part.clientHeight + 1) bad = true;
+  bleeds.forEach(function (e, i) { e.style.display = was[i]; });
   var sh = SHAPES[spec.shape], pb = boxOf(part), k = (pb[3] - pb[1]) / sh.h;
   var safeTop = pb[1] + (sh.safe ? sh.safe.top : 0) * k, safeBottom = pb[3] - (sh.safe ? sh.safe.bottom : 0) * k;
   var els = Array.prototype.filter.call(part.querySelectorAll('[data-slot],[data-asset],[data-toggle]'), function (e) { return e.offsetParent !== null && !e.querySelector('[data-slot],[data-asset]'); });
   var bx = els.map(boxOf);
   bx.forEach(function (b, i) {
     if (b[2] - b[0] < 1) return;
-    if (b[3] > safeBottom + 1 || b[1] < safeTop - 1 || b[2] > pb[2] + 1) bad = true;
+    // data-bleed: art meant to run off the edge (the brand's rule decides how far)
+    if (!els[i].hasAttribute('data-bleed') && (b[3] > safeBottom + 1 || b[1] < safeTop - 1 || b[2] > pb[2] + 1 || b[0] < pb[0] - 1)) bad = true;
     bx.forEach(function (c, j) {
       if (j <= i || els[i].hasAttribute('data-overlap-ok') || els[j].hasAttribute('data-overlap-ok')) return;
-      if (b[0] < c[2] - 2 && b[2] > c[0] + 2 && b[1] < c[3] - 2 && b[3] > c[1] + 2) bad = true;
+      // data-gap="48": the room, in px at full size, this element needs from everything else
+      var g = Math.max(+els[i].getAttribute('data-gap') || 0, +els[j].getAttribute('data-gap') || 0) * k, t = g ? -0.5 : 2;
+      if (b[0] - g < c[2] - t && b[2] + g > c[0] + t && b[1] - g < c[3] - t && b[3] + g > c[1] + t) bad = true;
     });
   });
   $('#fitwarn').hidden = !bad;
@@ -444,10 +469,21 @@ function toggles() {
     lab.appendChild(cb); lab.appendChild(document.createTextNode('Show ' + (e.getAttribute('data-name') || k).toLowerCase())); box.appendChild(lab);
   });
 }
+function choices() {
+  var p = cur(), s = SRC[p.from], box = $('#choices'), seen = {}; box.textContent = '';
+  p.choices = p.choices || {};
+  Array.prototype.forEach.call(s.querySelectorAll('[data-choice]'), function (e) {
+    var k = e.getAttribute('data-choice'); if (seen[k]) return; seen[k] = 1;
+    var row = document.createElement('div'), lead = document.createElement('span');
+    row.className = 'row'; row.setAttribute('role', 'group'); lead.className = 'lead'; lead.textContent = e.getAttribute('data-choice-name') || e.getAttribute('data-name') || k;
+    row.setAttribute('aria-label', lead.textContent); row.appendChild(lead); box.appendChild(row);
+    choice(row, options(e), p.choices[k], function (id) { p.choices[k] = id; keep(); draw(); choices(); });
+  });
+}
 function panel() {
   var p = cur(), i = spec.sel;
   $('#part-title').textContent = 'Part ' + (i + 1) + ' of ' + spec.parts.length;
-  fields(); assets(); toggles();
+  fields(); assets(); choices(); toggles();
   choice($('#pairs'), BRAND.pairs, spec.pair, function (id) { spec.pair = id; keep(); draw(); panel(); }, 'pair');
   var pp = $('#partpair'); pp.textContent = '';
   [{ id: '', name: 'Same as the whole piece' }].concat(BRAND.pairs).forEach(function (x) { var o = document.createElement('option'); o.value = x.id; o.textContent = x.name; pp.appendChild(o); });
@@ -586,7 +622,7 @@ $('#openinput').addEventListener('change', function () {
   rd.onload = function () {
     try {
       var o = JSON.parse(rd.result), s = o && o.spec;
-      s.parts.forEach(function (p) { Object.keys(p.assets).forEach(function (k) { if (p.assets[k] !== 'none' && !item(p.assets[k])) p.assets[k] = startPart(p.from).assets[k]; }); });
+      s.parts.forEach(function (p) { p.choices = p.choices || {}; Object.keys(p.assets).forEach(function (k) { if (p.assets[k] !== 'none' && !item(p.assets[k])) p.assets[k] = startPart(p.from).assets[k]; }); });
       if (!valid(s)) throw new Error('bad');
       spec = s; spec.sel = 0; current = ''; keep(); draw(); panel(); status('Opened your saved edits.');
     } catch (e) { status('That file isn’t a saved studio file for this piece.'); }

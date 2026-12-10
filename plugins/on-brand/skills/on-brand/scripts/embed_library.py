@@ -7,6 +7,7 @@ Part of the on-brand skill. Standard library only (Pillow is used to shrink big 
     python3 embed_library.py library/LIBRARY.md --into templates/studio.html   # replace the block in a studio
     python3 embed_library.py library/LIBRARY.md --only logo,photo-1 --into piece-studio.html   # just what this piece uses
     python3 embed_library.py library/LIBRARY.md --max-width 1600     # shrink images wider than this (needs Pillow)
+    python3 embed_library.py library/LIBRARY.md --fonts assets/fonts.css --weights 400,500 --into studio.html   # fonts too
 
 LIBRARY.md holds one table. Paths are relative to the LIBRARY.md file:
 
@@ -15,9 +16,11 @@ LIBRARY.md holds one table. Paths are relative to the LIBRARY.md file:
     | logo | ../assets/logo-navy.svg | Logo | logo | light | Once per piece, bottom right. |
     | wave | ascii/wave.txt | Wave | ascii | | Interior parts only. |
 
-kind is logo, photo, pattern, ascii or icon. ascii pieces are .txt files and go in as text.
+kind is logo, photo, pattern, ascii or icon. A .txt file goes in as text (ASCII drawn as characters);
+an image of any kind goes in as an image (ASCII exported as PNG or WebP included).
 on lists the pairing ids the item may sit on, separated by commas; leave it empty for all.
-The studio replaces everything between /* LIBRARY START */ and /* LIBRARY END */.
+The studio replaces everything between /* LIBRARY START */ and /* LIBRARY END */, and with --fonts,
+between /* FONTS START */ and /* FONTS END */: each @font-face in the CSS file with its font file embedded.
 """
 
 import argparse
@@ -31,6 +34,39 @@ from pathlib import Path
 
 KINDS = {"logo", "photo", "pattern", "ascii", "icon"}
 START, END = "/* LIBRARY START */", "/* LIBRARY END */"
+FSTART, FEND = "/* FONTS START */", "/* FONTS END */"
+
+
+def fonts_block(css_path, weights=None):
+    """Every @font-face in a CSS file, with its url() files embedded. weights limits which ones go in."""
+    css = css_path.read_text(encoding="utf-8")
+    out, problems, total = [], [], 0
+    for face in re.findall(r"@font-face\s*{[^}]*}", css):
+        w = re.search(r"font-weight:\s*([0-9]+)", face)
+        if weights and w and w.group(1) not in weights:
+            continue
+
+        def inline(m):
+            nonlocal total
+            ref = m.group(1).strip("'\"")
+            f = (css_path.parent / ref).resolve()
+            if not f.is_file():
+                problems.append(f"font file not found: {ref}")
+                return m.group(0)
+            data = f.read_bytes()
+            total += len(data)
+            mime = "font/woff2" if f.suffix == ".woff2" else "font/woff" if f.suffix == ".woff" else "font/ttf"
+            return f"url(data:{mime};base64,{base64.b64encode(data).decode()})"
+
+        out.append(re.sub(r"url\(([^)]+)\)", inline, face))
+    return f"{FSTART}\n" + "\n".join(out) + f"\n{FEND}", len(out), problems, total
+
+
+def replace_between(html, a, b, block, name):
+    if a not in html or b not in html:
+        sys.exit(f"{name} has no {a} ... {b} markers.")
+    pre, rest = html.split(a, 1)
+    return pre + block + rest.split(b, 1)[1]
 
 
 def rows(md_text):
@@ -97,7 +133,7 @@ def build(md_path, only=None, max_w=None):
             item["on"] = on
         if r.get("use"):
             item["use"] = r["use"]
-        if kind == "ascii":
+        if path.suffix.lower() == ".txt":
             item["text"] = path.read_text(encoding="utf-8").rstrip("\n")
             total += len(item["text"])
         else:
@@ -122,17 +158,22 @@ def main():
     ap.add_argument("--into", type=Path, help="studio HTML file to update in place")
     ap.add_argument("--only", help="comma-separated ids to include (default: all)")
     ap.add_argument("--max-width", type=int, help="shrink images wider than this many pixels (needs Pillow)")
+    ap.add_argument("--fonts", type=Path, help="a CSS file of @font-face rules whose fonts to embed (needs --into)")
+    ap.add_argument("--weights", help="comma-separated font weights to keep, e.g. 400,500 (default: all)")
     a = ap.parse_args()
     only = {x.strip() for x in a.only.split(",")} if a.only else None
     block, items, problems, total = build(a.library, only, a.max_width)
     if a.into:
-        html = a.into.read_text(encoding="utf-8")
-        if START not in html or END not in html:
-            sys.exit(f"{a.into} has no {START} ... {END} markers.")
-        pre, rest = html.split(START, 1)
-        post = rest.split(END, 1)[1]
-        a.into.write_text(pre + block + post, encoding="utf-8")
+        html = replace_between(a.into.read_text(encoding="utf-8"), START, END, block, a.into)
         print(f"Wrote {len(items)} library items into {a.into} ({total // 1000} KB embedded).")
+        if a.fonts:
+            weights = {x.strip() for x in a.weights.split(",")} if a.weights else None
+            fblock, n, fprob, ftotal = fonts_block(a.fonts, weights)
+            html = replace_between(html, FSTART, FEND, fblock, a.into)
+            problems += fprob
+            total += ftotal
+            print(f"Wrote {n} font faces into {a.into} ({ftotal // 1000} KB).")
+        a.into.write_text(html, encoding="utf-8")
     else:
         print(block)
     for p in problems:
