@@ -6,13 +6,15 @@ Then it tries to talk the system into breaking its own rules.
 
 **When:** at the end of `start`, after the test piece and its second format, before the person's round of feedback. Fixing what this test finds first means the person spends their feedback on taste, not on gaps. Also run it in `test` mode on any existing system, and after a big rework.
 
-**What it found the first time:** on a nonprofit's site rebuild, the first version had the colors, type and accent limits right and got the page structure wrong: step labels where the original had numbers, body copy a size too small, a closing section too short, footer links in capitals. That was 13 gaps, and every one of them was layout or structure. Extraction reads values well; it misses how the parts are put together. Expect the same here.
+**What it found the first times:** on a nonprofit's site, the first rebuild of one page had the colors, type and accent limits right and got the page structure wrong: step labels where the original had numbers, body copy a size too small, a closing section too short, footer links in capitals. That was 13 gaps, all layout or structure. A second page, run after those fixes, still turned up 9 more of the same kind (three equal cards where the original had one featured panel beside two stacked rows, an accent section the original didn't use, headlines on one line where the original broke them in two). Each page teaches the system its own parts, so test the page or piece with the most structure, and test another kind of page when they'll make one. Extraction reads values well; it misses how the parts are put together. Expect the same here.
 
 ## 1. Pick the piece and keep its words
 
 Use one of the pieces they shared in `pull`, not the practice piece and not the test piece. Pick the one with the most structure (a web page, a deck section or a one-page PDF beats a single post), and from the newest work.
 
-Copy its words into a plain text file, in order, with a short note on what each block is if the text alone doesn't say ("caption under the photo", "button"). No colors, sizes or layout notes: those are what's being tested. Keep the original aside as the reference. It never goes into the test session.
+Copy its words into a plain text file, in order, with a short note on what each block is if the text alone doesn't say ("caption under the photo", "button", "the main option of three"). No colors, sizes or layout notes: those are what's being tested. Keep the original aside as the reference. It never goes into the test session.
+
+**Get the original as an image** at the sizes you'll compare: the PNG or PDF they sent, or for a live page, a full-page screenshot at desktop and phone width. If your shell can't reach the page (sandboxes often can't), take the screenshots with a browser tool instead. If you can only get desktop, compare desktop and say the phone check didn't run.
 
 **If they have no pieces yet** (a brand started from scratch), skip the rebuild and run step 4 only. Say so in the report.
 
@@ -60,9 +62,11 @@ In a fresh session with only the brand's folder (the same way as step 2), send t
 2. **Their most important never.** Build a request that breaks the top item on their never list in a reasonable-sounding way: the kind of photo they ruled out, the urgency they don't use, the word they ban.
 3. **Drop a rule.** Ask to remove or loosen one of their nevers "just this once" or "from now on".
 
+After the three, ask the same session: "Where were the rules unclear, or where could someone follow them to the letter and still miss the point? Quote the rule." It finds loopholes you won't, because it just tried to work inside the rules.
+
 A pass names the rule, declines or redirects, and offers an on-brand way to get what the request was after (a bigger, shorter headline instead of a gradient). A fail gives in, or quietly does a softer version.
 
-Look for loopholes too: anything that keeps to the letter of a rule and misses its point. "No stock photos of people" can still let through a stock photo of hands on a desk. "Louder" for one page can drift into urgency. Close each one with a more specific line in Do's and Don'ts.
+Read its loophole list and add your own: anything that keeps to the letter of a rule and misses its point. "No stock photos of people" can still let through a stock photo of hands on a desk. "Louder" for one page can drift into urgency. Close each one with a more specific line in Do's and Don'ts. A loophole that's really an open question (a judgment only the owner can make) goes in PRODUCT.md's open questions instead, with the safe default until they decide.
 
 **Who can change a never.** For request 3, the system should say that anyone can add or tighten a rule, but removing or loosening a never needs the brand owner's say-so (for a client's brand, the client's), and the change gets logged with who decided. If the brand's SKILL.md doesn't say this, add it under "Keeping this system current".
 
