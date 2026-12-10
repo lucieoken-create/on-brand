@@ -13,6 +13,7 @@ I'm Lucie Oken. I run [hijinx](https://hijinx.studio), and everything I make wit
 1. **Pull.** It looks at what your brand already has: your website, a brand guide PDF, screenshots, or a design file from another tool. It tells you what it found and how sure it is about each value.
 2. **Decide.** It asks you up to ten questions, one at a time, about the things no tool can see: who it's for, what each color is for, what your brand would never do, and how much text belongs on an image.
 3. **Make.** It writes your system and makes a test post, once without the system and once with it, so you can see the difference. After that, ask for social posts and banners, email headers, slides, PDFs and flyers, or a web page, and they follow your rules. Anything else visual works too; it just doesn't have its own rules file yet.
+4. **Tweak.** Any piece can come back as a studio, so you can make the small changes yourself instead of asking for another round. More below.
 
 ## Before and after
 
@@ -39,11 +40,17 @@ Claude can already design things and hold a design system for you, right in a ch
 - **The files are yours.** Two plain text files you can read, edit and take anywhere: Claude Code, another AI tool, a designer, or Claude's own design system setup.
 - **It runs on a free plan.**
 
-## Edit what it makes
+## Tweak what it makes: studio mode
+
+Say you make a carousel with your design skill and it's 90% there. You could ask Claude for changes, and you can now comment right on what it made, but each fix is another round, and small ones (a word, a photo, a color swap) are faster to do yourself. So the design skill on-brand builds for you comes with studio mode. The finished piece opens with a plain panel beside it where you change the words, swap photos and logos from your approved library, switch between your brand's color pairings, resize it for each place you post, and download it. Every option in the panel is already in your system, so nothing you try can knock it off-brand.
+
+In claude.ai a studio opens as an artifact next to the chat. Anywhere else it's a single .html file that works in any browser, so you can send it to a teammate who doesn't use Claude, and they can make their own edits and download the result. When you're done, save your edits as a small file and hand it back to Claude, and the next round starts from your version.
+
+Studios come in three sizes:
 
 Any single piece (a post, a banner, a flyer) can come back as an editable page. Change the words, switch between your own brand colors, pick a shape, download. Every option on the page is already in your system, so you can't knock it off-brand by exploring. You choose whether that happens every time, only when you say yes, or never, and if you'll use it, the editor is set up for your brand during setup. It doesn't save anything, so it works on every Claude plan. In claude.ai it opens as an artifact next to the chat (that needs "Code execution and file creation" turned on). Anywhere else, it comes as an .html file that works in any browser, download included.
 
-For bigger pieces there's a studio. It wraps anything made as a web page, including a piece Claude already made: a carousel, a run of slides, a set of email headers. Each part sits in a rail you can duplicate, hide, reorder and reset. Every line of words is a field, photos and logos come from menus of your approved assets (your folder keeps a short list of them, with a note on where each one goes), and colors come from your named pairings. Download a PNG of one part or all of them, a PDF, or the HTML. Save named versions in your browser, or save your edits as a small file you can open again anywhere, or hand back to Claude for the next round. Your brand's own skill carries the studio, so it works in Codex, Cursor or ChatGPT too: there it comes as an .html file you open in a browser.
+For bigger pieces there's the full studio. It wraps anything made as a web page, including a piece Claude already made: a carousel, a run of slides, a set of email headers. Each part sits in a rail you can duplicate, hide, reorder and reset. Every line of words is a field, photos and logos come from menus of your approved assets (your folder keeps a short list of them, with a note on where each one goes), and colors come from your named pairings. Download a PNG of one part or all of them, a PDF, or the HTML. Save named versions in your browser, or save your edits as a small file you can open again anywhere, or hand back to Claude for the next round. Your brand's own skill carries the studio, so it works in Codex, Cursor or ChatGPT too: there it comes as an .html file you open in a browser.
 
 Short videos get a video studio: scenes on a timeline you can scrub, retime, duplicate and reorder, with the same fields, menus and pairings. How words come in and how scenes change are named choices your brand allows, not sliders, and music comes from your library. Each scene lays itself out again for landscape, square, portrait and vertical, with the app's covered areas shown on vertical. Export makes an MP4 in Chrome, Edge and recent Safari. Browsers that can't add sound to an MP4 (Firefox, Chrome on Linux) say so and hand you the silent video and the sound separately, and a script renders the same frames into an MP4 with sound wherever Python and ffmpeg run.
 
