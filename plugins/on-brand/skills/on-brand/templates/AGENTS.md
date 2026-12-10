@@ -7,7 +7,7 @@ This folder is {{Brand}}'s design system. Before creating or changing anything v
 3. Read the matching file in `formats/` if one exists.
 4. Check the finished piece against `reference/principles.md` and DESIGN.md's Do's and Don'ts.
 
-To make a piece editable by the person (change the words, swap assets from `library/LIBRARY.md`, switch color pairings, download), follow `reference/studio.md` and start from `templates/studio.html`.
+To make a piece editable by the person (change the words, swap assets from `library/LIBRARY.md`, switch color pairings, download), follow `reference/studio.md` and start from `templates/studio.html`. For a short video, follow `reference/video.md` and start from `templates/video-studio.html`.
 
 To change a rule, follow "Keeping this system current" in `SKILL.md`.
 

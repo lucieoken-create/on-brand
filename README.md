@@ -45,6 +45,8 @@ Any single piece (a post, a banner, a flyer) can come back as an editable page. 
 
 For bigger pieces there's a studio. It wraps anything made as a web page, including a piece Claude already made: a carousel, a run of slides, a set of email headers. Each part sits in a rail you can duplicate, hide, reorder and reset. Every line of words is a field, photos and logos come from menus of your approved assets (your folder keeps a short list of them, with a note on where each one goes), and colors come from your named pairings. Download a PNG of one part or all of them, a PDF, or the HTML. Save named versions in your browser, or save your edits as a small file you can open again anywhere, or hand back to Claude for the next round. Your brand's own skill carries the studio, so it works in Codex, Cursor or ChatGPT too: there it comes as an .html file you open in a browser.
 
+Short videos get a video studio: scenes on a timeline you can scrub, retime, duplicate and reorder, with the same fields, menus and pairings. How words come in and how scenes change are named choices your brand allows, not sliders, and music comes from your library. Each scene lays itself out again for landscape, square, portrait and vertical, with the app's covered areas shown on vertical. Export makes an MP4 in Chrome, Edge and recent Safari. Browsers that can't add sound to an MP4 (Firefox, Chrome on Linux) say so and hand you the silent video and the sound separately, and a script renders the same frames into an MP4 with sound wherever Python and ffmpeg run.
+
 ## Take it to Canva, Adobe and Office
 
 You choose how pieces come back: a finished image or PDF, an editable page, a PowerPoint or Word file, or a file to finish in Canva or Adobe (both open a PDF or PowerPoint as an editable design). Your folder also includes a kit for the tools you already use: your colors, fonts and logos on one sheet, a swatch file for Illustrator, Photoshop and InDesign, and steps for setting up a Canva or Adobe Express brand kit. If you use Claude's Small Business pack, it can hand your brand's colors and logo to that pack's brand-style skill, so its reports match too.
@@ -161,15 +163,17 @@ This repo is the source of truth. When I update the skill, the version number an
 
 **December 2026:** a new test at the end of setup (`reference/test.md`). A fresh session with only your folder rebuilds one of your real pieces from its words, the two get compared side by side and the gaps written into your files, then it tries to talk the system out of its own rules. Your skill now says that removing a never needs the brand owner's say-so. Also new: `measure_page.py` (and `measure_page.js` for browser tools) measures a site as it's drawn (content width, column splits, headline size next to the screen, section spacing) so layout rules start from numbers, and the rebuild test compares those numbers too. And `check_piece.py` checks an HTML piece against your DESIGN.md (off-palette colors, other fonts, shadows, gradients, failing contrast, sizes and spacing your system never mentions); your skill gets a copy. Layout rules are now written as how parts relate, with one number, and only where a tool would get it wrong otherwise.
 
-**December 2026, studios:** a studio for pieces with more than one part, or pieces that already exist (`reference/studio.md`, `templates/studio.html`): parts you can duplicate, hide, reorder and reset, words as fields, a per-part color override, library menus, named versions, an edits file that works anywhere, and PNG, PDF and HTML downloads. Each brand folder gets a library list (`library/LIBRARY.md`) and `embed_library.py` writes it into a studio. Motion and video studios come later.
+**December 2026, studios:** a studio for pieces with more than one part, or pieces that already exist (`reference/studio.md`, `templates/studio.html`): parts you can duplicate, hide, reorder and reset, words as fields, a per-part color override, library menus, named versions, an edits file that works anywhere, and PNG, PDF and HTML downloads. Each brand folder gets a library list (`library/LIBRARY.md`) and `embed_library.py` writes it into a studio.
+
+**December 2026, video studio:** short videos as scenes on a timeline (`reference/video.md`, `templates/video-studio.html`): six neutral scene types, motion as named choices from a new Motion line in DESIGN.md, a music bed from the library (new `audio` kind), stills of any scene, and video export that says what each browser can make. `render_video.py` renders a studio or a saved edits file to an MP4 with sound using ffmpeg.
 
 **0.1.0** (November 2026): working draft, in testing. Not yet released.
 
 ## What's next
 
 - **Now:** the design system and pieces made from it.
-- **Now:** edit mode and studios, described above.
-- **Later:** motion and video studios (scenes on a timeline, exported as video), and a brand home page that puts your guide, library and starting layouts in one place.
+- **Now:** edit mode, studios and the video studio, described above.
+- **Later:** a brand home page that puts your guide, library and starting layouts in one place.
 
 ## Credits
 

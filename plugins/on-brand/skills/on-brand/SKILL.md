@@ -49,6 +49,7 @@ Read the request and pick one. If it's unclear and no system exists yet, start w
 | Make a social post, email, deck, PDF, flyer or web page with an existing system | `make` | `reference/make.md` and the matching file in `formats/` (social, email, slides, documents, web) |
 | Tweak a piece themselves (change the words, switch colors, download) | `make`, editable | `reference/editing.md` and `templates/edit-post.html` |
 | Edit a piece with several parts, swap assets from their library, or make something Claude already made editable | `make`, studio | `reference/studio.md`, `templates/studio.html` and the brand's `library/LIBRARY.md` |
+| Make a short video (a promo, teaser, Reel or Story) they can edit and export | `make`, video studio | `reference/video.md`, `templates/video-studio.html`, `scripts/render_video.py` and the brand's `library/LIBRARY.md` |
 | Check whether a piece fits the system | `check` | `reference/check.md` |
 | Test whether a system holds up on its own (rebuild a piece from the files alone, try to break the rules) | `test` | `reference/test.md` |
 | Rerun the brand's fixed tests after a change, or set them up | `evals` | `reference/evals.md` |
@@ -78,6 +79,8 @@ If they use the Small Business pack, the handover also passes a summary of the b
 A piece can come back as an editable page: the person changes the words, switches between their own brand's color pairings and sizes, and downloads it. Whether to build one is set by the `Edit mode:` line in the brand's SKILL.md (`ask`, `always` or `never`; `ask` if the line is missing), which the interview asks about. If they'll use one, the editor is filled in for their brand during setup, so later pieces only change the words. `reference/editing.md` has the rules, including what to tell someone the first time they see one.
 
 For pieces with more than one part, pieces that pull from the brand's library (logos, photos, patterns, ASCII art), or a piece that already exists, the editable page is a studio: the piece's parts in a rail, every line of words as a field, library assets in menus, named color pairings, versions, and downloads as PNG, PDF and HTML. `reference/studio.md` has the steps, including how to wrap a piece someone already made. Each brand folder gets its own copy of the studio rules, starter and library list, so it works in other tools without on-brand.
+
+A short video is a video studio: scenes on a timeline, the words and picks as fields, motion as named choices the brand allows, a music bed from the library, and an MP4 export in the browser, with an honest note where a browser can't add sound and a script that renders the same frames with ffmpeg. `reference/video.md` has the steps and what each browser makes.
 
 In claude.ai, the editable page is an artifact, which needs "Code execution and file creation" turned on (Settings > Capabilities; on Team and Enterprise plans an owner turns it on in Organization settings). Anywhere artifacts aren't available, hand the editor over as an .html file instead: it works fully when opened in any browser, download included.
 

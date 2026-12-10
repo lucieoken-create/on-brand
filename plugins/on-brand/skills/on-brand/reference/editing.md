@@ -65,4 +65,4 @@ Embedding adds up: fonts, a logo in three colors and a photo can pass half a meg
 
 ## Going further: a studio
 
-For anything with more than one part (a carousel, a run of slides, a set of headers), anything that pulls from the brand's library, or a piece that already exists and now needs to be editable, use a studio instead: `reference/studio.md` and `templates/studio.html`. The rules above all hold; that file adds parts, the library, versions and the edits file.
+For anything with more than one part (a carousel, a run of slides, a set of headers), anything that pulls from the brand's library, or a piece that already exists and now needs to be editable, use a studio instead: `reference/studio.md` and `templates/studio.html`. The rules above all hold; that file adds parts, the library, versions and the edits file. For a short video, the video studio: `reference/video.md` and `templates/video-studio.html`.

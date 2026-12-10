@@ -16,8 +16,9 @@ LIBRARY.md holds one table. Paths are relative to the LIBRARY.md file:
     | logo | ../assets/logo-navy.svg | Logo | logo | light | Once per piece, bottom right. |
     | wave | ascii/wave.txt | Wave | ascii | | Interior parts only. |
 
-kind is logo, photo, pattern, ascii or icon. A .txt file goes in as text (ASCII drawn as characters);
-an image of any kind goes in as an image (ASCII exported as PNG or WebP included).
+kind is logo, photo, pattern, ascii, icon or audio. A .txt file goes in as text (ASCII drawn as characters);
+an image of any kind goes in as an image (ASCII exported as PNG or WebP included). audio is music
+for templates/video-studio.html: an .mp3 or .m4a, embedded as it is.
 on lists the pairing ids the item may sit on, separated by commas; leave it empty for all.
 The studio replaces everything between /* LIBRARY START */ and /* LIBRARY END */, and with --fonts,
 between /* FONTS START */ and /* FONTS END */: each @font-face in the CSS file with its font file embedded.
@@ -32,7 +33,7 @@ import re
 import sys
 from pathlib import Path
 
-KINDS = {"logo", "photo", "pattern", "ascii", "icon"}
+KINDS = {"logo", "photo", "pattern", "ascii", "icon", "audio"}
 START, END = "/* LIBRARY START */", "/* LIBRARY END */"
 FSTART, FEND = "/* FONTS START */", "/* FONTS END */"
 
@@ -141,7 +142,9 @@ def build(md_path, only=None, max_w=None):
             data, mime = shrink(path.read_bytes(), mime, max_w)
             item["src"] = f"data:{mime};base64," + base64.b64encode(data).decode()
             total += len(item["src"])
-            if len(data) > 400_000:
+            if kind == "audio" and len(data) > 2_500_000:
+                problems.append(f"{iid}: {len(data) // 1000} KB of sound. Trim it to the longest video it's for, or save it as a 128 kbps MP3.")
+            elif kind != "audio" and len(data) > 400_000:
                 problems.append(f"{iid}: {len(data) // 1000} KB. Shrink it to the size it's drawn at (try --max-width), or save photos as JPEG.")
         items.append(item)
     if only:
