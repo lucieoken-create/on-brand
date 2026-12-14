@@ -2,6 +2,8 @@
 
 An eval is a test you can run again and compare. A design system changes a lot after setup: feedback adds rules, a color shifts, a new kind of piece gets a format file. Each change can fix one thing and quietly break another. Golden evals catch that. They're a fixed set of pieces and requests, run the same way every time, with the results kept so each run can be compared with the last.
 
+Pick the requests from real ones when you can. Look at what the brand has already asked an AI tool to make (old chats, briefs, the last few emails or posts) and what's coming up (a launch, a season, a new format). Real requests test the work the system will do. Made-up ones tend to test whatever is easy to check. Start with a handful and let the set grow.
+
 The tests themselves already exist. This file fixes what goes into them and how the results are kept:
 
 | Eval | What it answers | How to run it |
@@ -33,6 +35,7 @@ Rerun the golden set:
 - after a bigger rework or a new kind of piece
 - when the brand's system moves to a new model or tool
 - when someone says a piece looks off: the piece that looked off joins the set as a new case, so the fix gets checked every time from then on
+- when a new kind of request starts coming up often, even if nothing has looked off yet: add one as a case
 
 Each run uses fresh sessions with only the brand's folder, the same way `reference/test.md` step 2 describes. A session that wrote or changed the files has seen what they're meant to say and will fill gaps without noticing.
 
