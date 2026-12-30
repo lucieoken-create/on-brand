@@ -147,7 +147,7 @@ It doesn't build or manage a whole site. For that, use your system with a tool m
 
 ## What keeps it from looking like AI
 
-The skill carries fourteen rules I check on everything I make, and it runs each piece against them before showing it to you: one thing leads, the accent color stays rare, the headline says something specific, decoration needs a job, alignment is deliberate, type has a fixed hierarchy, and everything is precise to the pixel. Alignment is the note I give most often on a first pass from any AI tool. The full list is in [`reference/principles.md`](plugins/on-brand/skills/on-brand/reference/principles.md). Your own system wins wherever it disagrees with mine.
+The skill carries sixteen rules I check on everything I make, and it runs each piece against them before showing it to you: one thing leads, the accent color stays rare, the headline says something specific, decoration needs a job, alignment is deliberate, type has a fixed hierarchy, space shows what belongs together, line breaks keep phrases whole, and everything is precise to the pixel. Alignment is the note I give most often on a first pass from any AI tool. The full list is in [`reference/principles.md`](plugins/on-brand/skills/on-brand/reference/principles.md). Your own system wins wherever it disagrees with mine.
 
 ## Where I look
 
@@ -176,6 +176,8 @@ This repo is the source of truth. When I update the skill, the version number an
 
 **1.2.0, video studio:** short videos as scenes on a timeline (`reference/video.md`, `templates/video-studio.html`): six neutral scene types, motion as named choices from a new Motion line in DESIGN.md, a music bed from the library (new `audio` kind), stills of any scene, and video export that says what each browser can make. `render_video.py` renders a studio or a saved edits file to an MP4 with sound using ffmpeg.
 
+**Next release:** two new rules in the principles (space shows what belongs together, line breaks keep phrases whole) and tighter ones on competing buttons, centered text and font weights. The check mode looks for the new ones too.
+
 **0.1.0** (November 2026): working draft, in testing. Not yet released.
 
 ## What's next
@@ -192,6 +194,7 @@ on-brand stands on other people's work:
 - [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus, for the idea of keeping strategy (PRODUCT.md) separate from visuals (DESIGN.md). If you build websites, use it.
 - [jezweb's design-system skill](https://github.com/jezweb/claude-skills), for the order to look for colors and fonts in a site's code, and for checking the result with a test piece.
 - [extract-taste](https://github.com/ibelick/skills) by Julien Thibeaut (ibelick, MIT), for comparing a rebuild with its source side by side in a fixed order, and for writing layout as proportions rather than positions.
+- ["7 signs of bad design"](https://www.instagram.com/p/DhahumQIxz1/) by ohneis652, for the prompts behind the rules on grouping, line breaks, competing buttons, centered text and font weights.
 - Anthropic's skill-creator, which I used to build and test this.
 
 No text from these projects is copied here.
